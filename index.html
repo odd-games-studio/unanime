@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Unanime</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Les pronostics foot et basket de neuf sites, réunis et comparés. Mis à jour deux fois par jour.">
+<meta property="og:title" content="Unanime"><meta property="og:description" content="Les paris sur lesquels les sites de pronostics sont d’accord.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23111'/%3E%3Cpath fill='%23fff' d='M12 4.6l2.3 4.8 5.2.7-3.8 3.6 1 5.2L12 16.4l-4.7 2.5 1-5.2-3.8-3.6 5.2-.7z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c0c0d);--ink:light-dark(#111,#f5f5f3);--soft:light-dark(#5c5f66,#b3b5ba);
+--line:light-dark(#d9dade,#38393d);--field:light-dark(#ececee,#1f2023);--mute:light-dark(#111,#2b2c30);
+--bad:light-dark(#b3142b,#ff8b97);--ok:light-dark(#0b5e86,#7fd0f5);--wide:Archivo,"Helvetica Neue",Arial,sans-serif;--pad:max(16px,4vw)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--wide);overflow-x:clip}
+h1,h2,h3{font-weight:800;font-stretch:110%;letter-spacing:-.02em;line-height:1.04;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,8.4vw,48px)}h2{font-size:25px}h3{font-size:21px}
+p{margin:0}a{color:inherit}[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap{max-width:1080px;margin:auto;padding-inline:var(--pad)}
+/* en-tête : le nom en grand, puis une seule rangée d'onglets qui reste en haut */
+.brand{display:block;width:fit-content;font-weight:900;font-stretch:120%;font-size:clamp(54px,15.4vw,104px);line-height:.9;letter-spacing:-.05em;text-decoration:none;padding:16px 0 4px;margin-left:-.04em}
+nav{position:sticky;top:0;z-index:4;background:var(--bg)}
+nav .wrap{display:flex;gap:clamp(18px,5.4vw,34px)}
+nav a{display:flex;align-items:center;min-height:52px;font-weight:700;font-size:18px;text-decoration:none;color:var(--soft);border-bottom:5px solid transparent;border-top:5px solid transparent}
+nav a[aria-current]{color:var(--ink);border-bottom-color:currentColor}
+.in-match .brand,.in-match #tabs a:not(#back),body:not(.in-match) #back{display:none}
+#back{color:var(--ink)}
+main{padding-block:0 48px;display:grid;gap:30px;grid-template-columns:minmax(0,1fr)}
+/* les affiches : pleine largeur, d'autant plus grandes que les sites sont d'accord */
+.bands{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:3px;margin:0 calc(-1*var(--pad))}
+.bands li{flex:1 1 var(--w,100%);min-width:min(100%,300px);display:grid}
+.bands .n5{--h:236px;--f:54px;--g:300px;--w:100%}.bands .n4{--h:190px;--f:40px;--g:230px;--w:50%}.bands .n3{--h:152px;--f:31px;--g:176px;--w:34%}.bands .n2{--h:126px;--f:25px;--g:140px;--w:26%}.bands .n1{--h:126px;--f:25px;--g:140px;--w:26%}
+.bands li:first-child.n5{--h:300px;--f:64px;--g:370px}
+.band{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;display:block;width:100%;min-height:var(--h,0);padding:0;border:0;text-align:left;font-weight:500;background:var(--c);color:var(--t)}
+.band .in{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;height:100%;min-height:var(--h,0);padding:16px max(16px,min(4vw,28px)) 14px}
+.big{position:absolute;z-index:-1;right:-.03em;top:50%;translate:0 -51%;font-weight:900;font-stretch:125%;font-size:var(--g);line-height:.74;letter-spacing:-.06em;color:var(--n);transition:translate .25s}
+.two-tone .big{color:transparent;background:linear-gradient(104deg,var(--a) 50%,var(--b) 50%);background-clip:text;-webkit-background-clip:text;padding:.1em 0}
+.bet{display:block;font-weight:850;font-stretch:112%;letter-spacing:-.03em;line-height:.98;font-size:min(var(--f),calc(90cqw / (var(--l) * .68)));max-width:10.5em;text-wrap:balance}
+.stars{display:inline-flex;gap:2px;margin:8px 0 5px}.stars svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.stars svg.no{fill:none;opacity:.6}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;width:100%;font-size:15px;line-height:1.35}.foot b{display:block;font-weight:700}
+.at{flex:none;text-align:right;font-size:14px}.at b{font-weight:850;font-stretch:88%;font-size:28px;line-height:1;letter-spacing:-.02em}
+.when{display:flex;align-items:baseline;gap:9px;margin-bottom:10px;font-weight:600}.when b{font-weight:900;font-stretch:100%;font-size:46px;line-height:.9;letter-spacing:-.04em}
+@media(hover:hover){button.band:hover .big{translate:-14px -51%}}button.band:active .big{translate:-14px -51%}
+/* lignes simples : matchs peu suivis, commencés ou terminés */
+.rows{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.rows li{border-bottom:1px solid var(--line)}
+.line{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:11px 0;border:0;text-align:left;font-weight:500;justify-content:stretch}
+.sw{width:44px;height:44px;background:linear-gradient(104deg,var(--a) 50%,var(--b) 50%)}
+.line b{display:block;font-weight:700;font-size:17px;line-height:1.2}.line .end{text-align:right;font-weight:850;font-stretch:88%;font-size:25px;line-height:1.05;white-space:nowrap}.line .end small{display:block;font:500 14px/1.3 var(--wide);color:var(--soft)}
+/* page d'un match : les deux équipes face à face, coupées par une diagonale */
+.duel{position:relative;margin-inline:calc(-1*var(--pad));container-type:inline-size;display:grid;grid-template-rows:1fr auto 1fr;min-height:clamp(300px,82vw,440px);background:var(--b);color:var(--bt)}
+.duel::before{content:"";position:absolute;inset:0;background:var(--a);clip-path:polygon(0 0,100% 0,100% calc(50% - 46px),0 calc(50% + 46px))}
+.duel .team,.duel .slab{position:relative}.duel .team{grid-row:1}.duel .slab{grid-row:2}.duel .team~.team{grid-row:3}
+.team{display:block;padding:18px var(--pad);font-weight:900;font-stretch:118%;letter-spacing:-.045em;line-height:.88;font-size:min(92px,calc(90cqw / (var(--l) * .72)));color:var(--at)}
+.team+.team{align-self:end;text-align:right;color:var(--bt)}
+.slab{justify-self:center;rotate:-6deg;background:#fff;color:#111;padding:9px 16px 10px;text-align:center;font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap}
+.slab b{display:block;font-weight:900;font-stretch:96%;font-size:clamp(42px,12vw,62px);line-height:.92;letter-spacing:-.04em}
+.general{margin-inline:calc(-1*var(--pad))}.general .in{padding:22px var(--pad) 22px;gap:3px}.general{--f:52px;--g:min(330px,84cqw)}.general .big{top:0;translate:0 0;margin-top:.05em}
+.general h2{font:600 16px/1.3 var(--wide);letter-spacing:0;margin-bottom:6px}
+.general p{max-width:62ch}.duel+.general{margin-top:-27px}
+.mutebox{background:var(--field);padding:22px var(--pad);margin-inline:calc(-1*var(--pad));display:grid;gap:8px}
+.mutebox h2{font:600 16px/1.3 var(--wide);letter-spacing:0}.mutebox .t{font-weight:850;font-stretch:112%;font-size:clamp(28px,7.6vw,42px);line-height:1;letter-spacing:-.03em}
+.votes{display:grid;gap:11px;list-style:none;margin:10px 0 4px;padding:0;font-weight:500}
+.votes li{display:grid;gap:5px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-weight:800;font-stretch:84%;font-size:16px;line-height:1;padding:7px 8px;background:var(--s,#cfd1d6);color:#111;white-space:nowrap}
+.band .tag{background:var(--t);color:var(--c)}
+.t1{--s:#ff8f8f}.t2{--s:#ff9c4a}.t3{--s:#ffd02e}.t4{--s:#a5d867}.t5{--s:#7dbcff}.t6{--s:#c3a8ff}.t7{--s:#5fd6cb}.t8{--s:#ffa5d6}.t9{--s:#d3d64a}
+.also{list-style:none;margin:10px 0 0;padding:0;border-top:2px solid var(--ink)}.also li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}.also b{font-size:18px;line-height:1.2}.also .stars{margin:0}.also span:last-child{grid-column:1/-1;color:var(--soft);font-size:15px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.agree{font-weight:700}
+/* le terrain : une colonne par issue, aux couleurs des équipes */
+.pitch{display:grid;position:relative;padding:0 0 10px;row-gap:8px;margin-top:10px;background:var(--field)}
+.pitch.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.pitch.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.pitch.c1{grid-template-columns:minmax(0,1fr);padding-top:10px}
+.pitch i{position:absolute;inset-block:0;width:3px;translate:-1.5px 0;background:var(--bg)}
+.pitch u{position:absolute;inset-block:0;width:calc(100%/var(--n))}
+.zone{position:relative;align-self:stretch;display:grid;place-content:center;padding:10px 6px 4px;min-height:42px;text-align:center;font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.pick{margin:0 7px;padding:7px 9px;min-height:50px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:0;font-weight:600;font-size:14px;line-height:1.25;position:relative}
+.c3 .pick{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:8px 4px}
+.pick:disabled{opacity:1}.pick.win{box-shadow:inset 0 0 0 4px var(--ok)}.pick.loss .tag{opacity:.55}
+.res{font-weight:700}.win .res{color:var(--ok)}.loss .res{color:var(--bad)}
+/* commandes */
+button,.btn{font:700 16px/1.2 var(--wide);min-height:48px;padding:12px 18px;border-radius:0;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none}
+button.band{display:block;border:0;padding:0;color:var(--t);background:var(--c);font-weight:500}button.line{display:grid;border:0;padding:11px 0;font-weight:500}button.pick{display:grid;border:0;font-weight:600;font-size:14px}
+.main,.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plain{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--ok);outline-offset:2px}.band:focus-visible,.line:focus-visible{outline:4px solid #fff;outline-offset:-8px;box-shadow:inset 0 0 0 4px #111}
+label.btn:focus-within{outline:4px solid var(--ok);outline-offset:2px}
+.file{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stack{display:grid;gap:12px}
+.soft{color:var(--soft)}.small{font-size:14px}
+input,select,textarea{font:16px/1.3 var(--wide);color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:0;min-height:48px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}::placeholder{color:var(--soft);opacity:1}
+.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.busy{background:var(--field);padding:16px;display:grid;gap:8px;margin-top:3px}
+.err{color:var(--bad);font-weight:700}
+.facts{margin:10px 0 0;padding:0;list-style:none;border-top:2px solid var(--ink)}.facts li{padding:11px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap}.seg button{margin-right:-2px}
+.find{display:grid;gap:10px}.find label{font-weight:800;font-stretch:110%;font-size:25px;letter-spacing:-.02em;line-height:1.05}
+.find div{display:flex}.find input{flex:1}
+summary{cursor:pointer;min-height:48px;padding-block:12px;font-weight:700}
+/* fiabilité : chaque site est une bande remplie à hauteur de sa réussite */
+.score{--c:var(--mute);--t:#fff;margin-inline:calc(-1*var(--pad))}.score .in{padding:20px var(--pad)}
+.score b{font-weight:900;font-stretch:122%;font-size:clamp(64px,21vw,132px);line-height:.9;letter-spacing:-.06em;margin:6px 0 8px}.score b.txt{font-size:clamp(46px,13.6vw,92px)}
+.steps{list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--ink)}
+.steps li{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:9px 0 11px;border-bottom:1px solid var(--line)}
+.steps .small{grid-column:1/-1}.steps .stars{margin:0}.pc{font-weight:900;font-stretch:110%;font-size:32px;line-height:1;letter-spacing:-.04em}
+.bar{grid-column:1/-1;height:16px;background:var(--field);margin:6px 0}.bar span{display:block;height:100%;background:var(--ink)}
+.site{position:relative;margin-inline:calc(-1*var(--pad));padding:15px var(--pad);color:#111;display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(90deg,var(--s) var(--w),color-mix(in srgb,var(--s) 38%,#fff) var(--w))}
+.site h2{font-size:clamp(23px,6.6vw,32px)}.site .pc{font-size:44px}.site u{position:absolute;inset-block:0;width:4px;background:#111}
+.sheet{display:grid;gap:4px;padding-top:11px}
+dialog{border:0;border-radius:0;background:var(--bg);color:var(--ink);width:min(540px,calc(100% - 24px));padding:22px;max-height:88vh;overflow:auto}
+dialog::backdrop{background:#000b}dialog h2{font-size:30px}
+.calc{background:var(--field);padding:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+#toast button{color:inherit;border-color:currentColor}
+footer{border-top:2px solid var(--ink);padding-block:18px 40px;color:var(--soft);font-size:14px}
+@media(min-width:620px){.c3 .pick{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;padding:8px 10px}.bands .n5{--f:72px}.bands li:first-child.n5{--f:96px;--g:430px;--h:340px}}
+@media(min-width:1080px){:root{--pad:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bands .soon{--h:178px;--f:32px;--g:200px;--w:34%}
+/* chiffre aux deux couleurs : au-dessus de l'heure, jamais dessous */
+.bands .two-tone .big{top:12px;right:max(14px,min(4vw,26px));translate:none;font-size:calc((var(--h) - 78px)*1.35);padding:0}
+button.band.two-tone:hover .big,button.band.two-tone:active .big{translate:none}
+section.band{width:auto}
+main>div:first-of-type,main>section.stack:not(:has(.bands)){padding-top:20px}main h1+p,main h2+p{margin-top:6px}.mutebox h2+p,.general h2+p{margin-top:0}
+.steps li:not(:has(.bar)) .small{grid-column:2}
+.bands .two-tone .bet{max-width:calc(100% - (var(--h) - 78px)*.95 - 14px)}
+.at{max-width:8em}
+.pitch{grid-auto-flow:row dense}.c3 .zone{font-size:14px;font-stretch:78%;padding-inline:4px}
+/* paris osés : la cote en grand, le fait qui les appuie */
+.dare .in{gap:4px;min-height:0;justify-content:flex-start;padding-block:16px}
+.dare .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;width:100%}
+.dare .bet{--f:31px;max-width:none}.dare .odd{text-align:right;font-size:14px;font-weight:600;line-height:1.2}.dare .odd b{display:block;font-weight:900;font-stretch:96%;font-size:46px;line-height:.86;letter-spacing:-.04em}
+.dare .why{max-width:46ch;margin:4px 0}.dare .src{font-size:14px}.dare .src a{display:inline-block;padding-block:6px}
+.dares{--w:34%}
+/* avis opposés : sans couleur d'équipe, les deux camps face à face */
+.vs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.vs button,.vs .v{display:grid;gap:7px;width:100%;padding:0;border:0;text-align:left;font-weight:500;justify-content:stretch}
+.vs .m{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.vs .m b{font-size:17px}
+.sides{display:grid;gap:3px}.sides>span{background:var(--field);padding:11px 12px 12px;display:grid;gap:5px;align-content:start;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.sides>span+span{background:repeating-linear-gradient(135deg,var(--field) 0 9px,var(--line) 9px 12px)}
+.sides b{font-weight:900;font-stretch:120%;font-size:46px;line-height:.85;letter-spacing:-.05em}.sides .tag{font-size:14px;padding:5px 6px}
+@media(min-width:760px){.vs{grid-template-columns:1fr 1fr}}
+/* dessins : maillot, ballons, échelle */
+:root{--hole:var(--bg);--lit:var(--ink)}.band{--hole:var(--c);--lit:var(--t)}
+.ico{width:1em;height:1em;flex:none}h2 .ico,h3 .ico{width:.92em;height:.92em;margin-right:.36em;vertical-align:-.1em}
+.shirt{display:block;width:100%;overflow:visible}.art{display:block;position:relative;width:var(--art,96px);margin:-2px 2px 0 0;rotate:5deg}
+.art .large{display:block;width:88%;height:auto;margin:auto}
+.both{display:block;position:relative;padding:0 24% 22% 0}.both .shirt+.shirt{position:absolute;right:0;bottom:0;width:72%}
+.nul{position:absolute;left:-12%;bottom:-4%;background:var(--t,var(--ink));color:var(--c,var(--bg));font-weight:800;font-size:14px;line-height:1;padding:6px 8px;rotate:-10deg;white-space:nowrap}
+.tableau{display:grid;grid-template-columns:1fr 1fr;gap:4px}.tableau b{background:var(--t,var(--ink));color:var(--c,var(--bg));font-weight:900;font-size:calc(var(--art,96px)*.6);line-height:1;padding:.14em 0;text-align:center}
+.band .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;width:100%}.band .top.solo{grid-template-columns:minmax(0,1fr)}
+.band .top .bet{font-size:min(var(--f),calc((94cqw - 32px - var(--art) - 12px)/(var(--l)*.68)));max-width:none;align-self:center}.band .top.solo .bet{font-size:min(var(--f),calc(86cqw/(var(--l)*.68)))}
+.bands .n5{--art:118px;--f:46px;--h:0}.bands li:first-child.n5{--art:136px;--f:52px;--h:0}.bands .n4{--art:104px;--f:38px;--h:0}.bands .n3{--art:86px;--f:31px;--h:0}.bands .n2,.bands .n1{--art:72px;--f:26px;--h:0}.bands .soon{--art:84px;--f:31px;--h:0}
+.general{--art:128px;--f:48px}.dares{--art:92px}
+.band .in{justify-content:space-between;gap:10px}.band .stars{margin:0}
+.marks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.chip{border:2px solid;padding:3px 8px 4px;font-weight:800;font-size:16px;line-height:1.15;white-space:nowrap}
+.sch{display:block;width:100%;max-width:400px}.need{display:block;font-weight:700;font-size:16px;line-height:1.25}.sch+.need{margin-top:-4px}
+.balls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.balls>span{display:grid;justify-items:center;gap:3px}
+.balls .ico,.balls i{display:block;width:100%;max-width:46px;height:auto;aspect-ratio:1}.balls i,.buteurs i{border:2px dashed;border-radius:50%;opacity:.55}
+.balls b{font-weight:800;font-size:15px;line-height:1}.balls span:not(.on) b{font-weight:500;opacity:.8}
+.buteurs{display:flex;align-items:center;gap:14px}.buteurs>span{display:flex;align-items:center;gap:7px}.buteurs .shirt{width:62px}.buteurs .ico,.buteurs i{display:block;width:32px;height:32px}.buteurs b{font-weight:800;font-size:18px;white-space:nowrap;overflow-wrap:normal;flex:none}
+.scale{display:flex;align-items:center;gap:9px}.scale .shirt{width:40px;flex:none}.scale small{font-weight:700;font-size:15px}
+.rail{position:relative;flex:1;height:22px;display:grid;grid-template-columns:var(--x) minmax(0,1fr);gap:0;margin-block:6px}.rail i{border:2px dashed;opacity:.55}.rail i.on{border-style:solid;background:currentColor;opacity:1}
+.rail b{position:absolute;left:var(--x);top:50%;translate:-50% -50%;background:var(--hole);color:var(--lit);border:2px solid;font-weight:850;font-size:15px;line-height:1;padding:7px 7px}
+.tries{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:100%;max-width:210px}.tries i{aspect-ratio:1;border-radius:50%;border:2px solid;background:linear-gradient(90deg,currentColor var(--p),transparent 0)}
+.dare .odd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;width:100%;text-align:left;font-size:15px}.dare .odd b{display:inline;font-size:40px;margin-left:2px}.tryit{flex:1 1 150px;display:grid;gap:4px;font-size:14px}
+.dare .in{gap:9px}.dare .top{gap:12px;align-items:center}
+.camp{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}.sides .art{--art:46px;margin:0}.sides .nul{font-size:13px;padding:3px 4px;left:-60%}.sides .balls{gap:3px}.sides .balls b,.sides .buteurs b{font:750 13px/1 var(--wide);letter-spacing:0}
+.sides .scale{gap:5px}.sides .scale .shirt{width:26px}.sides .rail b{font-size:0;padding:0;border:0;width:4px;height:28px;background:var(--ink)}.sides .rail{height:16px}.sides .buteurs{gap:4px}.sides .buteurs>span{gap:3px}.sides .buteurs .shirt{width:28px}.sides .buteurs .ico,.sides .buteurs i{width:19px;height:19px}.sides .both{padding:0 24% 22% 0}
+.sides>span{--hole:var(--field);grid-template-rows:auto auto;align-content:start}
+.also li{grid-template-columns:auto minmax(0,1fr) auto}.also .ico{width:26px;height:26px;grid-row:1/3}.also span:last-child{grid-column:2/-1}
+.facts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}.facts .ico{width:24px;height:24px;margin-top:1px}
+.heat{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;max-width:460px}.heat .shirt{width:32px}.hx{grid-column:2;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}.hy{align-self:center}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.cells span{display:grid;place-content:center;min-height:46px;font-weight:750;font-size:17px;background:var(--field);color:var(--soft)}
+.cells .l1,.cells .l2{color:var(--ink)}.cells .l2{background:color-mix(in srgb,var(--ink) 16%,var(--field))}.cells .l3{color:var(--ink);background:color-mix(in srgb,var(--ink) 30%,var(--field))}.cells .l4{color:var(--bg);background:color-mix(in srgb,var(--ink) 76%,var(--field))}.cells .l5{color:var(--bg);background:var(--ink);font-weight:900}
+.gaps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-items:end;border-bottom:2px solid var(--ink);margin-bottom:22px}.gaps>span{display:grid;justify-items:center;gap:4px;position:relative}.gaps i{display:block;width:100%;box-shadow:inset 0 0 0 1px #8886}.gaps b{font-weight:850;font-size:17px}.gaps small{position:absolute;top:calc(100% + 6px);font-size:13px;font-stretch:80%;white-space:nowrap}
+.gaps>span:nth-child(5){margin-left:5px}.ends{display:flex;justify-content:space-between;gap:12px;font-weight:700}.ends span{display:flex;align-items:center;gap:8px}.ends .shirt{width:34px;flex:none}
+dialog .tries{max-width:240px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="#matchs" id="brand">Unanime</a></div></header>
+<nav aria-label="Sections"><div class="wrap" id="tabs"><a href="#matchs" id="back">← Tous les paris</a><a href="#matchs" id="nav-p">Pertinence</a><a href="#matchs" id="nav-b">Bientôt</a><a href="#fiabilite" id="nav-f">Fiabilité</a></div></nav>
+<div class="wrap">
+  <main id="app"><p class="soft">Chargement des matchs…</p></main>
+  <footer>Des sites d’accord, c’est un avis partagé, pas une garantie. Réservé aux plus de 18 ans. Si le jeu te pèse&nbsp;: Joueurs Info Service, 09 74 75 13 13, appel non surtaxé.</footer>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="logic.js"></script><script src="equipes.js"></script><script src="visuels.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const app = $('app'), dlg = $('dlg');
+document.body.insertAdjacentHTML('afterbegin', defs());
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const pct = x => Math.round(x * 100) + ' %';
+const euro = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2).replace('.', ',') + ' €';
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const cote = o => o.toFixed(2).replace('.', ',');
+const passed = (w, n) => `${w} passé${w > 1 ? 's' : ''} sur ${n}`;
+const nb = h => h.replace(/ ([:?!»%€])/g, '\u00a0$1');
+
+const S = { matches: new Map(), sel: null, view: 'matchs', sport: 'tous', loaded: false, note: '', updated: 0, order: 'top' };
+
+/* ---------- affichage ---------- */
+const siteIdx = s => SITES.findIndex(k => k.name === s);
+function tag(site) {
+  const i = siteIdx(site);
+  const t = i >= 0 ? SITES[i].tag : site.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+  return `<span class="tag t${i + 1}" title="${esc(site)}">${esc(t)}</span>`;
+}
+const RES = { win: 'Passé', loss: 'Raté', push: 'Remboursé' };
+const startOf = m => { const [y, mo, d] = m.date.split('-').map(Number), [h, mi] = m.time.split(':').map(Number); return new Date(y, mo - 1, d, h, mi).getTime(); };
+const hour = m => (m.time ? m.time.replace(':', 'h') : '');
+function day(m) {
+  if (!m.date) return 'Date à préciser';
+  const [y, mo, d] = m.date.split('-').map(Number), now = new Date();
+  const gap = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(...ymd(today()))) / 864e5);
+  const h = m.time ? +m.time.slice(0, 2) : 12;
+  if (h < 6 && (gap === 1 && now.getHours() >= 6 || gap === 0 && now.getHours() < 6)) return 'Cette nuit';
+  if (gap === 0) return h >= 18 ? 'Ce soir' : 'Aujourd’hui';
+  return { 1: 'Demain', '-1': 'Hier' }[gap] || new Date(y, mo - 1, d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+const live = m => !m.score && isDate(m.date) && !!m.time && Date.now() > startOf(m) && !over(m);
+function over(m) {
+  if (m.score) return true;
+  if (!isDate(m.date)) return false;
+  if (!m.time) return m.date < today();
+  return Date.now() > startOf(m) + 3 * 36e5;
+}
+const played = m => !m.score && over(m);
+
+/* ---------- affiches ---------- */
+const style = (m, p) => { const q = paint(m, p); return `style="--c:${q.c};--t:${q.t};--n:${q.n}${q.a ? `;--a:${q.a};--b:${q.b}` : ''}"`; };
+const mixed = (m, p) => (favours(p, m) === null ? ' two-tone' : '');
+// Longueur du mot le plus long : la taille du texte s'y adapte, aucun mot n'est coupé.
+const long = t => Math.max(6, ...String(t).split(/[\s-]+/).map(w => w.length));
+function duel(m) {
+  const [h, a] = duo(m);
+  const mid = m.score ? `${esc(day(m))}<b>${esc(m.score.h)}–${esc(m.score.a)}</b>` : `${over(m) ? 'Score à venir' : live(m) ? 'Commencé' : esc(day(m))}${m.time ? `<b>${hour(m)}</b>` : '<br>Heure à confirmer'}`;
+  return `<section class="duel" style="--a:${h.c};--at:${h.t};--b:${a.c};--bt:${a.t}"><h1 class="vh">${esc(m.home)} – ${esc(m.away)}</h1><span class="team" aria-hidden="true" style="--l:${long(m.home)}">${esc(m.home)}</span><span class="team" aria-hidden="true" style="--l:${long(m.away)}">${esc(m.away)}</span><p class="slab">${mid}${m.comp ? `${m.time || m.score ? '' : '<br>'}${esc(m.comp)}` : ''}</p></section>`;
+}
+
+function busy() { return S.note ? `<p class="err" role="alert">${esc(S.note)}</p>` : ''; }
+
+function sumUp(m, g) {
+  if (m.score) return passed(m.picks.filter(p => p.res === 'win').length, m.picks.filter(p => p.res === 'win' || p.res === 'loss').length);
+  if (!m.picks.length) return 'Pas encore d’avis';
+  if (g.kind === 'clash') return 'Les sites se contredisent';
+  if (g.kind === 'none') return 'Paris particuliers, pas de tendance';
+  return pickLabel(g.main.pick, m);
+}
+const backing = g => (g.kind === 'common' ? (g.main.exact.length < 2 ? `${g.main.sites.length} sites dans ce sens` : `${g.main.exact.length} sites d’accord sur ${g.all.length}`) : g.kind === 'single' ? `selon ${g.main.sites[0]} seulement` : '');
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z"/></svg>';
+const stars = n => `<span class="stars" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5">${[1, 2, 3, 4, 5].map(i => STAR.replace('<svg', `<svg class="${i > n ? 'no' : ''}"`)).join('')}</span>`;
+const count = b => (b.sites.length > 1 ? `${b.sites.length} sites d’accord sur ${b.of}` : `Selon ${b.sites[0]} seulement`) + (b.against.length ? `, ${b.against.length} contre` : '');
+const price = b => (b.odds ? `cote ${b.odds.toLocaleString('fr-FR', { minimumFractionDigits: 2 })}` : '');
+// Le pari le plus soutenu d'un match à venir.
+const safe = m => bets(m).filter(b => !b.against.length);
+const bestBet = m => (m.score ? null : safe(m)[0] || bets(m)[0] || null);
+// L'affiche d'un pari. Dans « Bientôt », c'est l'heure qui passe devant.
+// Le schéma du pari et, dessous, ce qu'il faut pour qu'il passe.
+const drawing = (p, m) => { const d = scheme(p, m), t = needOf(p, m); return (d ? `<span class="sch" aria-hidden="true">${d}</span>` : '') + (t ? `<span class="need">${esc(t)}</span>` : ''); };
+const chip = o => (o ? `<span class="chip">cote ${cote(o)}</span>` : '');
+function band(m, b, soon) {
+  const label = b ? b.label : sumUp(m, synthesis(m)), p = b && b.pick, pic = art(p, m);
+  const time = m.time ? hour(m) : '', where = day(m) + (m.time ? '' : ', heure à confirmer');
+  return `<li class="${soon ? 'soon' : 'n' + (b ? b.stars : 1)}"><button class="band${mixed(m, p)}" data-a="open" data-id="${esc(m.id)}" ${style(m, p)}><span class="in">
+    ${soon ? `<span class="when">${time ? `<b>${time}</b>` : ''}${esc(where)}</span>` : ''}<span class="top${pic ? '' : ' solo'}"><span class="bet" style="--l:${long(label)}">${esc(label)}</span>${pic ? `<span class="art" aria-hidden="true">${pic}</span>` : ''}</span>${p ? drawing(p, m) : ''}
+    ${b ? `<span class="marks">${stars(b.stars)}${chip(b.odds)}</span>` : ''}
+    <span class="foot"><span>${b ? esc(count(b)) : ''}<b>${esc(m.home)} – ${esc(m.away)}</b></span>${soon ? '' : `<span class="at">${esc(where)}${time ? `<b>${time}</b>` : ''}</span>`}</span></span></button></li>`;
+}
+// Un pari osé : la cote en grand, le fait et sa source. Jamais d'étoiles, ce n'est pas un accord entre sites.
+const decimal = o => o.toLocaleString('fr-FR', { minimumFractionDigits: 2 });
+const often = o => { const n = 10 / o, k = Math.floor(n); return n - k < .15 ? `${k} fois sur 10` : `plus de ${k} fois sur 10`; };
+function dare(m, p, inside) {
+  const src = p.url ? new URL(p.url).hostname.replace(/^www\./, '') : p.site;
+  const text = `<span class="in"><span class="top"><span class="bet" style="--l:${long(p.title)}">${esc(p.title)}</span><span class="art" aria-hidden="true">${art(p, m) || both(m)}</span></span>${drawing(p, m)}<span class="odd">${p.odds ? `<span>cote <b>${decimal(p.odds)}</b></span><span class="tryit">${tries(p.odds)}<span>doit passer ${often(p.odds)}</span></span>` : '<span>Cote non indiquée</span>'}</span>${p.why ? `<span class="why">${esc(p.why)}</span>` : ''}
+    ${inside ? `<span class="src">${p.url ? `<a target="_blank" rel="noopener" href="${esc(p.url)}">Source : ${esc(src)}</a>` : `Source : ${esc(src)}`}</span>` : `<span class="foot"><span>Selon ${esc(src)}<b>${esc(m.home)} – ${esc(m.away)}</b></span><span class="at">${esc(day(m))}${m.time ? `<b>${hour(m)}</b>` : ''}</span></span>`}</span>`;
+  return `<li class="dare">${inside ? `<div class="band" ${style(m, p)}>${text}</div>` : `<button class="band" data-a="open" data-id="${esc(m.id)}" ${style(m, p)}>${text}</button>`}</li>`;
+}
+const DARE = 'Un joueur ou une cote plus haute, avec le fait qui l’appuie. Ça rate plus souvent.';
+// Deux camps, dans la proportion des sites. inside : sur la page du match, avec le nom des sites.
+function versus(m, c, inside) {
+  const [n, k] = [c.sites.length, c.against.length], tags = l => (inside ? `<span class="tags">${l.map(tag).join('')}</span>` : '');
+  const camp = (x, label, p, l) => { const d = p && ['total', 'btts'].includes(p.market) || p && p.market === 'handicap' ? scheme(p, m) : ''; return `<span><span class="camp"><b>${x}</b>${d ? '' : `<span class="art" aria-hidden="true">${art(p, m)}</span>`}</span>${esc(label)}${d ? `<span class="sch" aria-hidden="true">${d}</span>` : ''}${tags(l)}</span>`; };
+  const sides = `<span class="sides" style="grid-template-columns:minmax(46%,${n}fr) minmax(46%,${k}fr)">${camp(n, c.label, c.pick, c.sites)}${camp(k, c.other, c.rival, c.against)}</span>`;
+  return `<li>${inside ? `<div class="v">${sides}</div>` : `<button data-a="open" data-id="${esc(m.id)}"><span class="m"><b>${esc(m.home)} – ${esc(m.away)}</b><span class="soft small">${esc(day(m))} ${hour(m)}</span></span>${sides}</button>`}</li>`;
+}
+const RISK = 'Au moins un site dit l’inverse : trop risqué, ces paris ne sont pas dans le classement.';
+function line(m) {
+  const b = bestBet(m), [h, a] = duo(m);
+  const end = m.score ? `${esc(m.score.h)}–${esc(m.score.a)}` : m.time ? hour(m) : '';
+  return `<li><button class="line" data-a="open" data-id="${esc(m.id)}"><span class="sw" style="--a:${h.c};--b:${a.c}"></span><span><b>${esc(m.home)} – ${esc(m.away)}</b><span class="soft small">${esc(b ? `${b.label}, ${b.sites.length > 1 ? count(b) : b.sites[0] + ' seulement'}` : sumUp(m, synthesis(m)))}</span></span><span class="end">${end}<small>${esc(day(m))}</small></span></button></li>`;
+}
+function viewList() {
+  const all = [...S.matches.values()];
+  const key = m => (m.date || '9999') + (m.time || '99');
+  const early = (a, b) => key(a).localeCompare(key(b)), late = (a, b) => key(b).localeCompare(key(a));
+  // Un match plus lointain ou sans heure passe après, à intérêt voisin.
+  const rank = m => interest(m) - (isDate(m.date) ? 5 * Math.min(6, dayGap(m.date, today())) : 30) - (m.time ? 0 : 3);
+  const top = S.order === 'top';
+  const next = all.filter(m => !m.score && !over(m) && !live(m)).sort(top ? (a, b) => rank(b) - rank(a) || early(a, b) : early);
+  // Par pertinence, on classe les paris : à accord égal, celui qui commence le plus tôt.
+  const pairs = vary(next.flatMap(m => safe(m).filter(b => b.stars > 1).slice(0, 3).map(b => ({ m, b }))).sort((x, y) => betOrder(x.b, y.b) || early(x.m, y.m)));
+  const split = next.flatMap(m => clashes(m).slice(0, 2).map(c => ({ m, c }))).sort((x, y) => y.c.against.length - x.c.against.length || y.c.sites.length - x.c.sites.length || early(x.m, y.m));
+  const bold = next.flatMap(m => daring(m).slice(0, 1).map(p => ({ m, p }))).sort((x, y) => early(x.m, y.m)).slice(0, 6);
+  const shared = next.filter(m => pairs.some(r => r.m === m)), ranked = top ? pairs : [], soon = shared.length ? shared : next;
+  const alone = shared.length ? next.filter(m => !shared.includes(m) && !split.some(x => x.m === m)).sort(early) : [];
+  const few = S.all ? ranked : ranked.slice(0, 8), rest = ranked.length - few.length;
+  const bands = ranked.length ? few.map(r => band(r.m, r.b)) : soon.map(m => band(m, bestBet(m), !top));
+  const sec = (t, l) => (l.length ? `<section class="stack"><h2>${t}</h2><ul class="rows">${l.map(line).join('')}</ul></section>` : '');
+  return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}
+    ${next.length ? `<section class="stack"><ul class="bands">${bands.join('')}</ul>${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}<p class="soft small">Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.</p></section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
+    ${bold.length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${bold.map(x => dare(x.m, x.p)).join('')}</ul></section>` : ''}
+    ${split.length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${split.map(x => versus(x.m, x.c)).join('')}</ul></section>` : ''}
+    ${sec('Pas encore d’accord entre sites', alone)}
+    ${sec('Déjà commencés', all.filter(live).sort(early))}${sec('En attente du score', all.filter(played).sort(late))}${sec('Terminés', all.filter(m => m.score).sort(late).slice(0, 40))}
+    ${S.updated ? `<p class="soft small">Mis à jour ${new Date(S.updated).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Les avis sont cherchés deux fois par jour, vers 10 h et 17 h.</p>` : ''}`;
+}
+
+function board(g, m, demo) {
+  const v = verdict(g), two = duo(m);
+  const duel = g.market === '1x2' && m.sport === 'basket' && g.picks.every(p => p.side.length === 1 && p.side !== 'X');
+  const cols = duel ? [m.home, m.away] : g.market === '1x2' ? [m.home, 'Nul', m.away]
+    : g.market === 'total' ? ['Moins', 'Plus'] : g.market === 'btts' ? ['Oui', 'Non']
+    : g.market === 'handicap' ? [m.home, m.away]
+    : g.market === 'player' && g.picks.some(p => p.side !== 'yes') ? ['Moins', 'Plus'] : [];
+  const n = cols.length || 1;
+  const at = p => {
+    if (duel) return p.side === '1' ? '1/2' : '2/3';
+    if (g.market === '1x2') return { 1: '1/2', X: '2/3', 2: '3/4', '1X': '1/3', X2: '2/4', 12: '1/4' }[p.side];
+    if (n === 1 || p.side === 'yes' && g.market === 'player') return '1/-1';
+    return ['under', 'yes', 'home'].includes(p.side) ? '1/2' : '2/3';
+  };
+  const text = p => (g.market === '1x2' ? (p.side.length > 1 ? pickLabel(p, m) : '') : g.market === 'total' || (g.market === 'player' && p.side !== 'yes') ? String(p.line).replace('.', ',') : g.market === 'handicap' ? signed(p.line) : g.market === 'btts' ? '' : g.market === 'player' ? p.stat : p.label);
+  const chip = p => `<button class="pick ${esc(p.res || '')}" style="grid-column:${at(p)}" ${demo ? 'disabled' : `data-a="pick" data-p="${esc(p.id)}"`} aria-label="${esc(p.site + ' : ' + pickLabel(p, m) + (p.odds ? ', cote ' + cote(p.odds) : '') + (p.res ? ', ' + RES[p.res] : ''))}">${tag(p.site)}<span>${[esc(text(p)), p.odds ? `<span class="soft">${n === 3 ? '' : 'cote '}${cote(p.odds)}</span>` : '', p.res ? `<span class="res">${RES[p.res]}</span>` : ''].filter(Boolean).join(' · ') || esc(p.site)}</span></button>`;
+  const title = g.market === 'player' && g.picks[0].side !== 'yes' && g.picks[0].stat ? `${g.title}, ${g.picks[0].stat}` : g.title;
+  return `<section><div class="head"><h3>${icon(iconOf(g.picks[0], m))}${esc(title)}</h3><span class="${v.kind === 'agree' ? 'agree' : 'soft'}">${esc(v.text)}</span></div>
+    <div class="pitch c${n}" style="--n:${n}">${cols.map((c, i) => { const k = (g.market === '1x2' || g.market === 'handicap') && (i === 0 || i === n - 1) ? two[i ? 1 : 0] : null; return k ? `<u style="left:${i * 100 / n}%;background:${k.c}"></u>` : ''; }).join('')}${cols.map((c, i) => { const k = (g.market === '1x2' || g.market === 'handicap') && (i === 0 || i === n - 1) ? two[i ? 1 : 0] : null; return `<div class="zone"${k ? ` style="color:${k.t}"` : ''}>${esc(c)}</div>`; }).join('')}${cols.slice(1).map((_, i) => `<i style="left:${(i + 1) * 100 / n}%"></i>`).join('')}${g.picks.map(chip).join('')}</div></section>`;
+}
+
+const names = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l.at(-1);
+const AXIS = { win: 'le vainqueur', pace: 'le nombre de ' };
+const axisName = (a, m) => (a === 'win' ? AXIS.win : AXIS.pace + unit(m));
+function general(m) {
+  // Le pari mis en avant est le mieux noté du match, le même que dans le classement.
+  const g = synthesis(m), sure = safe(m), all = [...sure, ...bets(m).filter(b => b.against.length)], b0 = all[0] && all[0].sites.length > 1 ? all[0] : null;
+  if (b0) {
+    const same = g.main && pickLabel(g.main.pick, m) === b0.label;
+    g.kind = 'common'; g.main = { pick: b0.pick, axis: ['1x2', 'handicap'].includes(b0.pick.market) ? 'win' : '', sites: [...b0.sites, ...(same ? g.main.near.map(k => k.site).filter(s => !b0.sites.includes(s) && !b0.against.includes(s)) : [])], exact: b0.sites, against: b0.against };
+    g.main.near = same ? synthesis(m).main.near.filter(k => g.main.sites.includes(k.site) && !b0.sites.includes(k.site)) : [];
+    if (g.main.axis === 'win') g.clash = g.clash.filter(a => a !== 'win');
+  }
+  if (!m.picks.length) return '';
+  const box = (title, sub, text) => `<section class="mutebox"><h2>${sub}</h2><p class="t">${esc(title)}</p>${text.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</section>`;
+  const clash = g.clash.length ? `Ils se contredisent sur ${names(g.clash.map(a => axisName(a, m)))}.` : '';
+  if (g.kind === 'clash') return box('Pas de prono commun', 'Prono général', [clash, 'Quand les sites se contredisent, le plus prudent est de passer son tour.']);
+  if (g.kind === 'none') return box('Pas encore de prono général', 'Prono général', ['Les avis trouvés portent sur des paris trop particuliers pour en tirer une tendance.']);
+  // Le meilleur pari est lui-même contesté : on ne le met pas en avant.
+  if (b0 && b0.against.length && !m.score) return box('Avis opposés', 'Prono général', [`${b0.label} : ${b0.sites.length} pour, ${b0.against.length} contre. Trop risqué pour en faire un prono.`]);
+  const x = g.main, common = g.kind === 'common', res = m.score ? grade(x.pick, m.score) : null;
+  const more = m.score ? [] : sure.filter(b => b.stars > 1 && !(g.main && b.label === pickLabel(g.main.pick, m))).slice(0, 4);
+  const list = more.length ? `<section><h2>Aussi soutenus</h2><ul class="also">${more.map(b => `<li>${icon(iconOf(b.pick, m))}<b>${esc(b.label)}</b>${stars(b.stars)}<span>${esc([needOf(b.pick, m), count(b), price(b)].filter(Boolean).join(', '))}</span></li>`).join('')}</ul></section>` : '';
+  const two = !more.length && g.second ? `${g.second.sites.length > 1 ? 'Aussi en commun' : `Piste en plus, ${g.second.sites[0]} seulement`} : ${pickLabel(g.second.pick, m)}.` : '';
+  // Une ligne par position, du soutien au désaccord ; les sites muets sont cités plus bas.
+  const say = (l, one, many) => (l.length ? [{ l, t: `${names(l)} ${l.length > 1 ? many : one}` }] : []);
+  const firm = x.sites.filter(n => !x.near.some(k => k.site === n)), aside = g.all.filter(n => !x.sites.includes(n) && !x.against.includes(n));
+  const rows = [...say(firm, 'soutient ce pari', 'soutiennent ce pari'), ...x.near.map(k => ({ l: [k.site], t: `${k.site}, même sens : ${pickLabel(k.pick, m)}` })),
+    ...say(x.against, 'pense autre chose', 'pensent autre chose'), ...say(aside, 'parle d’autres paris', 'parlent d’autres paris')];
+  const via = b0 && b0.sites.some(n => !m.picks.some(k => k.site === n && pickLabel(k, m) === b0.label)) ? 'Un avis compte aussi quand il implique ce pari, par exemple un score exact ou une victoire.' : '';
+  const label = pickLabel(x.pick, m), said = b0 ? price(b0) : '';
+  return `<section class="general band${mixed(m, x.pick)}" ${style(m, x.pick)}><div class="in"><h2>${esc(common ? `Prono général, ${backing(g)}` : 'Tendance, un seul site')}${res ? ` : ${RES[res].toLowerCase()}` : ''}</h2><div class="top${art(x.pick, m) ? '' : ' solo'}"><p class="bet" style="--l:${long(label)}">${esc(label)}</p><span class="art" aria-hidden="true">${art(x.pick, m)}</span></div>${drawing(x.pick, m)}<div class="marks">${stars(Math.min(5, x.exact.length))}${said ? chip(b0.odds) : ''}</div>
+    <ul class="votes">${rows.map(r => `<li><span class="tags">${r.l.map(tag).join('')}</span><span>${esc(r.t)}</span></li>`).join('')}</ul>${[common ? '' : 'Ce n’est pas encore une convergence.', via, two, clash].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</div></section>${list}`;
+}
+
+function viewMatch(m) {
+  const gs = groups(m);
+  const missing = sitesFor(m.sport).filter(s => !m.picks.some(p => p.site === s.name));
+  return `${duel(m)}${busy()}${general(m)}
+  ${m.score ? '' : m.sport === 'basket' ? margins(m) : heat(m)}
+  ${!m.score && daring(m).length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${daring(m).map(p => dare(m, p, true)).join('')}</ul></section>` : ''}
+  ${clashes(m).length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${clashes(m).map(c => versus(m, c, true)).join('')}</ul></section>` : ''}
+  ${gs.length ? gs.map(g => board(g, m)).join('') + '<p class="soft small">Touche un avis pour voir l’argument du site et calculer ce que ta cote exige.</p>' : `<p>${'Aucun avis trouvé pour ce match.'}</p>`}
+  ${missing.length && gs.length && !over(m) ? `<p class="soft">Pas d’avis trouvé chez ${missing.map(x => `<a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`site:${x.host} ${m.home} ${m.away} pronostic`)}">${x.name}</a>`).join(', ')}.</p>` : ''}
+  <section><div class="head"><h2>Contexte</h2></div>
+    ${m.facts && m.facts.length ? `<ul class="facts">${m.facts.map(x => `<li>${icon(factIcon(x.text))}<span>${esc(x.text)} ${x.url ? `<a class="soft small" target="_blank" rel="noopener" href="${esc(x.url)}">${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>` : ''}</span></li>`).join('')}</ul>` : '<p class="soft">Rien de plus sur ce match.</p>'}
+</section>
+  ${m.score && m.score.url ? `<p class="soft small">Score trouvé sur <a target="_blank" rel="noopener" href="${esc(m.score.url)}">${esc(new URL(m.score.url).hostname.replace(/^www\./, ''))}</a>.</p>` : ''}
+  <div class="row"><button data-a="back">Tous les matchs</button></div>`;
+}
+
+function viewStats() {
+  const { rows, general: gen, steps } = stats([...S.matches.values()], S.sport);
+  const seg = `<div><h1>Qui voit juste ?</h1><p class="soft">La réussite réelle de chaque site, sur les matchs suivis.</p></div><div class="seg" role="group" aria-label="Sport">${[['tous', 'Tout'], ['foot', 'Foot'], ['basket', 'Basket']].map(([k, t]) => `<button data-a="sport" data-s="${k}" aria-pressed="${S.sport === k}">${t}</button>`).join('')}</div>`;
+  if (!rows.some(r => r.n)) return seg + `<section class="stack"><h2>Pas encore de quoi juger</h2><p>Dès qu’un match suivi est terminé, son score est cherché et chaque avis est corrigé. Tu verras ici quel site voit juste.</p></section>`;
+  const gt = gen.win + gen.loss;
+  const ladder = `<section><h2>Réussite par étoiles</h2><p class="soft">Seulement les matchs suivis par au moins trois sites, pour comparer à armes égales.</p><ul class="steps">${[...steps].reverse().map(s => `<li>${stars(s.stars)}<b class="pc">${s.n ? pct(s.rate) : ''}</b>${s.n ? `<div class="bar" aria-hidden="true"><span style="width:${s.rate * 100}%"></span></div>` : ''}<span class="small${s.n ? '' : ' soft'}">${s.n ? `${passed(s.win, s.n)}${s.priced >= 10 ? `. À leurs cotes, il en faudrait environ ${pct(s.need)}` : ''}` : 'Aucun pari terminé'}</span></li>`).join('')}</ul>${steps.some(s => s.n && s.n < 30) ? '<p class="small" style="margin-top:14px"><b>Trop tôt pour conclure</b> sur les lignes de moins de 30 paris.</p>' : ''}</section>`;
+  return seg + `<section class="score band"><div class="in"><h2>Prono général</h2><b class="${gt ? '' : 'txt'}">${gt ? pct(gen.win / gt) : 'À venir'}</b><p>${gt ? `${passed(gen.win, gt)}, quand au moins deux sites convergent, sur les matchs suivis par trois sites ou plus.${gt < 30 ? ' Trop tôt pour conclure.' : ''}` : 'Il sera noté dès qu’un match suivi par au moins trois sites, dont deux d’accord, sera terminé.'}</p></div></section>` + ladder + rows.map(r => {
+    if (!r.n) return `<section class="sheet"><div class="site t${siteIdx(r.site) + 1}" style="--w:0%"><h2>${esc(r.site)}</h2></div><p class="soft">${plural(r.wait, 'prono')} en attente de score.</p></section>`;
+    // Le trait compare la réussite aux cotes : il n'a de sens que si presque tous les pronos jugés ont une cote.
+    const enough = r.need !== null && r.priced >= .8 * r.n;
+    return `<section class="sheet"><div class="site t${siteIdx(r.site) + 1}" style="--w:${r.rate * 100}%"><h2>${esc(r.site)}</h2><span class="pc">${pct(r.rate)}</span>${enough ? `<u style="left:calc(${r.need * 100}% - 2px)"></u>` : ''}</div>
+      <p>${passed(r.win, r.n)}.${enough ? ` À ses cotes, il en faut environ ${pct(r.need)} (trait) pour ne pas perdre. Avec 1 € sur chacun : <b>${euro(r.gain)}</b>.` : r.priced ? ` Seulement ${plural(r.priced, 'prono')} avec une cote : pas assez pour dire si c’est rentable. Avec 1 € sur chacun : <b>${euro(r.gain)}</b>.` : ' Sans cote notée, impossible de dire si c’est rentable.'}</p>
+      <p class="soft small">${Object.entries(r.markets).map(([k, x]) => `${MARKETS[k]} ${x.win}/${x.n}`).map(esc).join(', ')}${r.wait ? `. ${r.wait} en attente` : ''}</p>
+      ${r.n < 30 ? `<p class="small"><b>Trop tôt pour conclure.</b> Sous 30 pronos jugés, la chance pèse plus que le talent.</p>` : ''}</section>`;
+  }).join('');
+}
+
+function render() {
+  const m = S.view === 'matchs' && S.sel ? S.matches.get(S.sel) : null;
+  for (const [id, is] of [['nav-p', S.view === 'matchs' && S.order === 'top'], ['nav-b', S.view === 'matchs' && S.order !== 'top'], ['nav-f', S.view !== 'matchs']]) is ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
+  document.body.classList.toggle('in-match', !!m);
+  if (!S.loaded) return;
+  app.innerHTML = nb(m ? viewMatch(m) : S.view === 'matchs' ? viewList() : viewStats());
+}
+function open(id) { S.sel = id; S.view = 'matchs'; render(); scrollTo(0, 0); }
+function route() { const v = location.hash === '#fiabilite' ? 'fiabilite' : 'matchs'; if (v !== S.view) S.view = v; render(); }
+addEventListener('hashchange', route);
+const home = order => () => { S.sel = null; S.view = 'matchs'; if (order) S.order = order; render(); scrollTo(0, 0); };
+$('brand').onclick = $('back').onclick = home(); $('nav-p').onclick = home('top'); $('nav-b').onclick = home('time');
+$('nav-f').onclick = () => { S.view = 'fiabilite'; render(); scrollTo(0, 0); };
+
+/* ---------- fenêtres ---------- */
+function show(html, bind) { dlg.innerHTML = nb(html); if (!dlg.open) dlg.showModal(); bind(); }
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+
+function pickSheet(m, p) {
+  const st = stats([...S.matches.values()], m.sport).rows.find(r => r.site === p.site);
+  const track = st && st.n ? `${esc(p.site)} : ${pct(st.rate)} de réussite en ${m.sport === 'basket' ? 'basket' : 'foot'} sur ${plural(st.n, 'prono')} jugé${st.n > 1 ? 's' : ''}${st.n < 30 ? ', trop peu pour s’y fier' : ''}.` : `Pas encore d’historique pour ${esc(p.site)} en ${m.sport === 'basket' ? 'basket' : 'foot'}.`;
+  show(`<div class="stack"><div class="row">${tag(p.site)}<span>${esc(p.site)}</span></div>
+    <h2 id="dlg-t">${esc(pickLabel(p, m))}</h2>
+    ${drawing(p, m)}${p.why ? `<p>${esc(p.why)}</p>` : ''}${p.url ? `<p><a target="_blank" rel="noopener" href="${esc(p.url)}">Lire la page du site</a></p>` : ''}
+    <div class="calc stack"><label class="f" for="mine">Ta cote<input id="mine" inputmode="decimal" placeholder="${p.odds ? cote(p.odds) : '1,85'}"></label><div id="tries"></div><p id="need"></p><p class="small">${track}</p></div>
+    ${p.res ? `<p><b>${RES[p.res]}</b></p>` : ''}<div class="row"><button data-close>Fermer</button></div></div>`, () => {
+    const calc = () => {
+      const typed = odds($('mine').value), o = typed || p.odds;
+      $('tries').innerHTML = o ? tries(o) : '';
+      $('need').textContent = o ? `À ${cote(o)}${typed ? '' : ' (cote du site)'}, ce pari doit passer plus de ${Math.round(100 / o)} fois sur 100 pour rapporter à la longue. À toi de juger si c’est réaliste.` : 'Entre une cote pour voir à quelle fréquence ce pari doit passer.';
+    };
+    calc(); $('mine').oninput = calc;
+  });
+}
+
+/* ---------- actions ---------- */
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const m = S.matches.get(S.sel);
+  ({
+    open: () => open(b.dataset.id),
+    back: () => { S.sel = null; render(); scrollTo(0, 0); },
+    all: () => { S.all = true; render(); },
+    pick: () => pickSheet(m, m.picks.find(p => p.id === b.dataset.p)),
+    sport: () => { S.sport = b.dataset.s; render(); },
+  })[b.dataset.a]();
+});
+
+/* ---------- démarrage ---------- */
+let asked = 0;
+async function load() {
+  asked = Date.now();
+  try {
+    const r = await fetch('data.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if (S.loaded && !S.note && d.updated === S.updated) return;
+    S.matches = new Map(d.matches.map(m => [m.id, cleanMatch(m, m.id)]).filter(([, m]) => m)); S.updated = d.updated; S.note = '';
+  } catch (e) { if (!S.matches.size) S.note = 'Les matchs n’ont pas pu être chargés. Vérifie ta connexion, puis recharge la page.'; }
+  S.loaded = true; render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 6e5) load(); });
+route(); load();
+}
+</script>
+</body>
+</html>
