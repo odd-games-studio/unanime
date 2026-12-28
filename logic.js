@@ -536,7 +536,7 @@ function grade(p, score) {
   }
 }
 
-/* ---------- résultats de la veille ----------
+/* ---------- résultats, jour par jour ----------
    La nuit appartient à la soirée d'avant : un match NBA de 3 h compte avec les matchs de la veille au soir. */
 function evening(date, time) {
   if (!time || +time.slice(0, 2) >= 6) return date;
@@ -546,20 +546,22 @@ function evening(date, time) {
 const ago = (m, now) => (isDate(m.date) ? Math.round((Date.UTC(...ymd(now)) - Date.UTC(...ymd(evening(m.date, m.time)))) / 864e5) : 99);
 // Les paris qui étaient au classement : au moins deux sites d'accord, aucun contre, trois par match au plus.
 const ranked = m => bets(m).filter(b => !b.against.length && b.stars > 1).slice(0, 3);
-function recap(matches, now) {
-  const rows = [], days = new Set(); let blind = 0;
+// Les journées qui ont un résultat, la plus récente d'abord, sur une semaine.
+function recap(matches, now, span = 7) {
+  const days = new Map();
   for (const m of matches) {
-    const d = ago(m, now); if (!m.score || d < 0 || d > 1) continue;
+    const d = ago(m, now); if (!m.score || d < 0 || d >= span) continue;
     for (const b of ranked(m)) {
       const hand = (m.picks || []).find(p => p.man && p.res && pickLabel(p, m) === b.label), res = hand ? hand.res : grade(b.pick, m.score);
-      if (!res) { blind++; continue; } // un pari combiné ne se juge pas avec le seul score final
-      rows.push({ m, b, res }); days.add(d);
+      const day = days.get(d) || days.set(d, { d, rows: [], blind: 0 }).get(d);
+      if (res) day.rows.push({ m, b, res }); else day.blind++; // un pari combiné ne se juge pas avec le seul score final
     }
   }
   const at = r => r.m.date + (r.m.time || '');
-  rows.sort((x, y) => betOrder(x.b, y.b) || at(y).localeCompare(at(x)));
-  const win = rows.filter(r => r.res === 'win').length, n = win + rows.filter(r => r.res === 'loss').length;
-  return { rows, win, n, blind, days: [...days].sort() };
+  return [...days.values()].filter(x => x.rows.length).sort((a, b) => a.d - b.d).map(x => {
+    const win = x.rows.filter(r => r.res === 'win').length;
+    return { ...x, win, n: win + x.rows.filter(r => r.res === 'loss').length, rows: x.rows.sort((p, q) => betOrder(p.b, q.b) || at(q).localeCompare(at(p))) };
+  });
 }
 
 const MIN_SITES = 3;

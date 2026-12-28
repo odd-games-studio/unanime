@@ -28,8 +28,8 @@ p{margin:0}a{color:inherit}[hidden]{display:none!important}
 /* en-tête : le nom en grand, puis une seule rangée d'onglets qui reste en haut */
 .brand{display:block;width:fit-content;font-weight:900;font-stretch:120%;font-size:clamp(54px,15.4vw,104px);line-height:.9;letter-spacing:-.05em;text-decoration:none;padding:16px 0 4px;margin-left:-.04em}
 nav{position:sticky;top:0;z-index:4;background:var(--bg)}
-nav .wrap{display:flex;gap:clamp(18px,5.4vw,34px)}
-nav a{display:flex;align-items:center;min-height:52px;font-weight:700;font-size:18px;text-decoration:none;color:var(--soft);border-bottom:5px solid transparent;border-top:5px solid transparent}
+nav .wrap{display:flex;gap:clamp(12px,4vw,34px)}
+nav a{display:flex;align-items:center;min-height:52px;font-weight:700;font-size:clamp(15px,4.6vw,18px);font-stretch:88%;white-space:nowrap;text-decoration:none;color:var(--soft);border-bottom:5px solid transparent;border-top:5px solid transparent}
 nav a[aria-current]{color:var(--ink);border-bottom-color:currentColor}
 .in-match .brand,.in-match #tabs a:not(#back),body:not(.in-match) #back{display:none}
 #back{color:var(--ink)}
@@ -188,8 +188,8 @@ main>div:first-of-type,main>section.stack:not(:has(.bands)){padding-top:20px}mai
 .gaps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-items:end;border-bottom:2px solid var(--ink);margin-bottom:22px}.gaps>span{display:grid;justify-items:center;gap:4px;position:relative}.gaps i{display:block;width:100%;box-shadow:inset 0 0 0 1px #8886}.gaps b{font-weight:850;font-size:17px}.gaps small{position:absolute;top:calc(100% + 6px);font-size:13px;font-stretch:80%;white-space:nowrap}
 .gaps>span:nth-child(5){margin-left:5px}.ends{display:flex;justify-content:space-between;gap:12px;font-weight:700}.ends span{display:flex;align-items:center;gap:8px}.ends .shirt{width:34px;flex:none}
 dialog .tries{max-width:240px}
-/* résultats de la veille : compacts, pour laisser la place aux paris à venir */
-.past{margin:0 calc(-1*var(--pad)) -27px;padding:16px var(--pad) 14px;background:var(--field)}
+/* résultats : un bloc par jour */
+.past{margin:0 calc(-1*var(--pad));padding:16px var(--pad) 14px;background:var(--field)}
 .past header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 14px}.past h2{overflow-wrap:normal;white-space:nowrap}
 .tally{display:flex;flex-wrap:wrap;gap:4px;padding:12px 0;border-bottom:2px solid var(--ink)}.tally svg{width:24px;height:24px;padding:4px;fill:none;stroke:var(--on);stroke-width:5;background:var(--yes)}.tally .loss{background:var(--no)}.tally .push{stroke:var(--ink);background:none;box-shadow:inset 0 0 0 2px var(--ink)}
 .past .sum{flex:none;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}.past .sum b{font-weight:900;font-stretch:110%;font-size:42px;line-height:.8;letter-spacing:-.05em;margin-right:7px}
@@ -204,7 +204,7 @@ dialog .tries{max-width:240px}
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="#matchs" id="brand">Unanime</a></div></header>
-<nav aria-label="Sections"><div class="wrap" id="tabs"><a href="#matchs" id="back">← Tous les paris</a><a href="#matchs" id="nav-p">Pertinence</a><a href="#matchs" id="nav-b">Bientôt</a><a href="#fiabilite" id="nav-f">Fiabilité</a></div></nav>
+<nav aria-label="Sections"><div class="wrap" id="tabs"><a href="#matchs" id="back">← Tous les paris</a><a href="#matchs" id="nav-p">Pertinence</a><a href="#matchs" id="nav-b">Bientôt</a><a href="#resultats" id="nav-r">Résultats</a><a href="#fiabilite" id="nav-f">Fiabilité</a></div></nav>
 <div class="wrap">
   <main id="app"><p class="soft">Chargement des matchs…</p></main>
   <footer>Des sites d’accord, c’est un avis partagé, pas une garantie. Réservé aux plus de 18 ans. Si le jeu te pèse&nbsp;: Joueurs Info Service, 09 74 75 13 13, appel non surtaxé.</footer>
@@ -321,22 +321,30 @@ function line(m) {
   const end = m.score ? `${esc(m.score.h)}–${esc(m.score.a)}` : m.time ? hour(m) : '';
   return `<li><button class="line" data-a="open" data-id="${esc(m.id)}"><span class="sw" style="--a:${h.c};--b:${a.c}"></span><span><b>${esc(m.home)} – ${esc(m.away)}</b><span class="soft small">${esc(b ? `${b.label}, ${b.sites.length > 1 ? count(b) : b.sites[0] + ' seulement'}` : sumUp(m, synthesis(m)))}</span></span><span class="end">${end}<small>${esc(day(m))}</small></span></button></li>`;
 }
-// Les résultats de la veille : les paris qui étaient au classement, les plus soutenus d'abord, ratés compris.
+// L'onglet Résultats : jour par jour, les paris qui étaient au classement, les plus soutenus d'abord, ratés compris.
 const MARK = { win: '<path d="M4 12.5l5.5 5.5L20 6.5"/>', loss: '<path d="M5.5 5.5l13 13m0-13l-13 13"/>', push: '<path d="M5 9h14M5 15h14"/>' };
-function past() {
-  const d = new Date(), now = evening(today(), `${pad(d.getHours())}:00`), all = [...S.matches.values()], r = recap(all, now);
-  if (!r.rows.length) return '';
-  const wait = all.filter(m => played(m) && ago(m, now) >= 0 && ago(m, now) < 2 && ranked(m).length).length;
-  const title = r.days.length > 1 ? 'Depuis hier' : r.days[0] ? 'Hier' : 'Aujourd’hui';
-  const few = S.past || r.rows.length < 5 ? r.rows : r.rows.slice(0, 3), rest = r.rows.length - few.length;
+const sec = (t, l) => (l.length ? `<section class="stack"><h2>${t}</h2><ul class="rows">${l.map(line).join('')}</ul></section>` : '');
+function dayName(d) {
+  if (d < 2) return d ? 'Hier' : 'Aujourd’hui';
+  const [y, m, j] = ymd(today()), t = new Date(y, m, j - d - (new Date().getHours() < 6 ? 1 : 0)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
+  return t[0].toUpperCase() + t.slice(1);
+}
+function past(r) {
+  const full = r.d < 2 || (S.past && S.past.has(r.d));
   const row = ({ m, b, res }) => `<li><button class="line ${res}" data-a="open" data-id="${esc(m.id)}"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true">${MARK[res]}</svg></span><span><b>${esc(b.label)}</b><span class="soft small">${esc(m.home)} – ${esc(m.away)}, ${b.sites.length} sites</span></span><span class="end">${esc(m.score.h)}–${esc(m.score.a)}<small>${RES[res]}</small></span></button></li>`;
-  const note = [wait && `${plural(wait, 'match')} ${wait > 1 ? 'attendent' : 'attend'} encore le score.`, r.blind && !rest && `${plural(r.blind, 'pari')} à plusieurs conditions, non jugé${r.blind > 1 ? 's' : ''}.`].filter(Boolean).join(' ');
-  return `<section class="past"><header><h2><span class="vh">Résultats : </span>${title}</h2>${r.n ? `<span class="sum"><b>${r.win}/${r.n}</b>${r.win > 1 ? 'passés' : 'passé'}</span>` : ''}</header><div class="tally" aria-hidden="true">${r.rows.map(x => `<svg class="${x.res}" viewBox="0 0 24 24">${MARK[x.res]}</svg>`).join('')}</div><ul>${few.map(row).join('')}</ul>${rest || S.past ? `<button class="plain more" data-a="past" aria-expanded="${!!S.past}">${rest ? `Voir les ${rest} autres` : 'Réduire'}</button>` : ''}${note ? `<p class="soft small">${note}</p>` : ''}</section>`;
+  return `<section class="past"><header><h2>${dayName(r.d)}</h2>${r.n ? `<span class="sum"><b>${r.win}/${r.n}</b>${r.win > 1 ? 'passés' : 'passé'}</span>` : ''}</header><div class="tally" aria-hidden="true">${r.rows.map(x => `<svg class="${x.res}" viewBox="0 0 24 24">${MARK[x.res]}</svg>`).join('')}</div>${full ? `<ul>${r.rows.map(row).join('')}</ul>` : `<button class="plain more" data-a="past" data-d="${r.d}">Voir ${r.rows.length > 1 ? `les ${r.rows.length} paris` : 'le pari'}</button>`}${full && r.blind ? `<p class="soft small">${plural(r.blind, 'pari')} à plusieurs conditions, non jugé${r.blind > 1 ? 's' : ''}.</p>` : ''}</section>`;
+}
+function viewResults() {
+  const all = [...S.matches.values()], key = m => (m.date || '') + (m.time || ''), late = (a, b) => key(b).localeCompare(key(a));
+  const days = recap(all, evening(today(), `${pad(new Date().getHours())}:00`));
+  return `<div><h1>Résultats</h1><p class="soft">Les paris du classement, une fois les matchs finis. Les plus soutenus d’abord.</p></div>
+    ${days.length ? days.map(past).join('') : '<section class="stack"><h2>Rien à montrer pour l’instant</h2><p>Dès qu’un match suivi par deux sites d’accord est terminé, son résultat arrive ici.</p></section>'}
+    ${sec('En attente du score', all.filter(played).sort(late))}${sec('Matchs terminés', all.filter(m => m.score).sort(late).slice(0, 40))}`;
 }
 function viewList() {
   const all = [...S.matches.values()];
   const key = m => (m.date || '9999') + (m.time || '99');
-  const early = (a, b) => key(a).localeCompare(key(b)), late = (a, b) => key(b).localeCompare(key(a));
+  const early = (a, b) => key(a).localeCompare(key(b));
   // Un match plus lointain ou sans heure passe après, à intérêt voisin.
   const rank = m => interest(m) - (isDate(m.date) ? 5 * Math.min(6, dayGap(m.date, today())) : 30) - (m.time ? 0 : 3);
   const top = S.order === 'top';
@@ -349,13 +357,12 @@ function viewList() {
   const alone = shared.length ? next.filter(m => !shared.includes(m) && !split.some(x => x.m === m)).sort(early) : [];
   const few = S.all ? ranked : ranked.slice(0, 8), rest = ranked.length - few.length;
   const bands = ranked.length ? few.map(r => band(r.m, r.b)) : soon.map(m => band(m, bestBet(m), !top));
-  const sec = (t, l) => (l.length ? `<section class="stack"><h2>${t}</h2><ul class="rows">${l.map(line).join('')}</ul></section>` : '');
-  return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}${past()}
+  return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}
     ${next.length ? `<section class="stack"><ul class="bands">${bands.join('')}</ul>${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}<p class="soft small">Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.</p></section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
     ${bold.length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${bold.map(x => dare(x.m, x.p)).join('')}</ul></section>` : ''}
     ${split.length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${split.map(x => versus(x.m, x.c)).join('')}</ul></section>` : ''}
     ${sec('Pas encore d’accord entre sites', alone)}
-    ${sec('Déjà commencés', all.filter(live).sort(early))}${sec('En attente du score', all.filter(played).sort(late))}${sec('Terminés', all.filter(m => m.score).sort(late).slice(0, 40))}
+    ${sec('Déjà commencés', all.filter(live).sort(early))}
     ${S.updated ? `<p class="soft small">Mis à jour ${new Date(S.updated).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Les avis sont cherchés deux fois par jour, vers 10 h et 17 h.</p>` : ''}`;
 }
 
@@ -427,7 +434,7 @@ function viewMatch(m) {
     ${m.facts && m.facts.length ? `<ul class="facts">${m.facts.map(x => `<li>${icon(factIcon(x.text))}<span>${esc(x.text)} ${x.url ? `<a class="soft small" target="_blank" rel="noopener" href="${esc(x.url)}">${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>` : ''}</span></li>`).join('')}</ul>` : '<p class="soft">Rien de plus sur ce match.</p>'}
 </section>
   ${m.score && m.score.url ? `<p class="soft small">Score trouvé sur <a target="_blank" rel="noopener" href="${esc(m.score.url)}">${esc(new URL(m.score.url).hostname.replace(/^www\./, ''))}</a>.</p>` : ''}
-  <div class="row"><button data-a="back">Tous les matchs</button></div>`;
+  <div class="row"><button data-a="back">${S.from == null ? 'Tous les matchs' : 'Tous les résultats'}</button></div>`;
 }
 
 function viewStats() {
@@ -449,16 +456,24 @@ function viewStats() {
 
 function render() {
   const m = S.view === 'matchs' && S.sel ? S.matches.get(S.sel) : null;
-  for (const [id, is] of [['nav-p', S.view === 'matchs' && S.order === 'top'], ['nav-b', S.view === 'matchs' && S.order !== 'top'], ['nav-f', S.view !== 'matchs']]) is ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
+  for (const [id, is] of [['nav-p', S.view === 'matchs' && S.order === 'top'], ['nav-b', S.view === 'matchs' && S.order !== 'top'], ['nav-r', S.view === 'resultats'], ['nav-f', S.view === 'fiabilite']]) is ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
   document.body.classList.toggle('in-match', !!m);
+  $('back').textContent = S.from == null ? '← Tous les paris' : '← Résultats';
   if (!S.loaded) return;
-  app.innerHTML = nb(m ? viewMatch(m) : S.view === 'matchs' ? viewList() : viewStats());
+  app.innerHTML = nb(m ? viewMatch(m) : S.view === 'matchs' ? viewList() : S.view === 'resultats' ? viewResults() : viewStats());
 }
-function open(id) { S.sel = id; S.view = 'matchs'; render(); scrollTo(0, 0); }
-function route() { const v = location.hash === '#fiabilite' ? 'fiabilite' : 'matchs'; if (v !== S.view) S.view = v; render(); }
+function open(id) { S.from = S.view === 'resultats' ? scrollY : null; S.sel = id; S.view = 'matchs'; render(); scrollTo(0, 0); }
+function route() { const v = { '#fiabilite': 'fiabilite', '#resultats': 'resultats' }[location.hash] || 'matchs'; if (v !== S.view) S.view = v; render(); }
 addEventListener('hashchange', route);
 const home = order => () => { S.sel = null; S.view = 'matchs'; if (order) S.order = order; render(); scrollTo(0, 0); };
-$('brand').onclick = $('back').onclick = home(); $('nav-p').onclick = home('top'); $('nav-b').onclick = home('time');
+// Depuis Résultats, on revient à Résultats, au même endroit.
+function back(e) {
+  if (S.from == null) return home()();
+  if (e) e.preventDefault();
+  const y = S.from; S.from = null; S.sel = null; S.view = 'resultats'; render(); scrollTo(0, y);
+}
+$('brand').onclick = home(); $('back').onclick = back; $('nav-p').onclick = home('top'); $('nav-b').onclick = home('time');
+$('nav-r').onclick = () => { S.view = 'resultats'; render(); scrollTo(0, 0); };
 $('nav-f').onclick = () => { S.view = 'fiabilite'; render(); scrollTo(0, 0); };
 
 /* ---------- fenêtres ---------- */
@@ -488,9 +503,9 @@ app.addEventListener('click', e => {
   const m = S.matches.get(S.sel);
   ({
     open: () => open(b.dataset.id),
-    back: () => { S.sel = null; render(); scrollTo(0, 0); },
+    back: () => back(),
     all: () => { S.all = true; render(); },
-    past: () => { S.past = !S.past; render(); },
+    past: () => { (S.past ||= new Set()).add(+b.dataset.d); render(); },
     pick: () => pickSheet(m, m.picks.find(p => p.id === b.dataset.p)),
     sport: () => { S.sport = b.dataset.s; render(); },
   })[b.dataset.a]();
