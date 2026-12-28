@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0c0c0d);--ink:light-dark(#111,#f5f5f3);--soft:light-dark(#5c5f66,#b3b5ba);
 --line:light-dark(#d9dade,#38393d);--field:light-dark(#ececee,#1f2023);--mute:light-dark(#111,#2b2c30);
---bad:light-dark(#b3142b,#ff8b97);--ok:light-dark(#0b5e86,#7fd0f5);--wide:Archivo,"Helvetica Neue",Arial,sans-serif;--pad:max(16px,4vw)}
+--bad:light-dark(#b3142b,#ff8b97);--ok:light-dark(#0b5e86,#7fd0f5);--yes:light-dark(#0f7a3a,#3ccf78);--no:light-dark(#c8172a,#ff6472);--on:light-dark(#fff,#0c0c0d);--wide:Archivo,"Helvetica Neue",Arial,sans-serif;--pad:max(16px,4vw)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
@@ -85,8 +85,8 @@ main{padding-block:0 48px;display:grid;gap:30px;grid-template-columns:minmax(0,1
 .zone{position:relative;align-self:stretch;display:grid;place-content:center;padding:10px 6px 4px;min-height:42px;text-align:center;font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
 .pick{margin:0 7px;padding:7px 9px;min-height:50px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:0;font-weight:600;font-size:14px;line-height:1.25;position:relative}
 .c3 .pick{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:8px 4px}
-.pick:disabled{opacity:1}.pick.win{box-shadow:inset 0 0 0 4px var(--ok)}.pick.loss .tag{opacity:.55}
-.res{font-weight:700}.win .res{color:var(--ok)}.loss .res{color:var(--bad)}
+.pick:disabled{opacity:1}.pick.win{box-shadow:inset 0 0 0 4px var(--yes)}.pick.loss{box-shadow:inset 0 0 0 4px var(--no)}
+.res{font-weight:700}.win .res{color:var(--yes)}.loss .res{color:var(--no)}
 /* commandes */
 button,.btn{font:700 16px/1.2 var(--wide);min-height:48px;padding:12px 18px;border-radius:0;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none}
 button.band{display:block;border:0;padding:0;color:var(--t);background:var(--c);font-weight:500}button.line{display:grid;border:0;padding:11px 0;font-weight:500}button.pick{display:grid;border:0;font-weight:600;font-size:14px}
@@ -188,6 +188,18 @@ main>div:first-of-type,main>section.stack:not(:has(.bands)){padding-top:20px}mai
 .gaps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-items:end;border-bottom:2px solid var(--ink);margin-bottom:22px}.gaps>span{display:grid;justify-items:center;gap:4px;position:relative}.gaps i{display:block;width:100%;box-shadow:inset 0 0 0 1px #8886}.gaps b{font-weight:850;font-size:17px}.gaps small{position:absolute;top:calc(100% + 6px);font-size:13px;font-stretch:80%;white-space:nowrap}
 .gaps>span:nth-child(5){margin-left:5px}.ends{display:flex;justify-content:space-between;gap:12px;font-weight:700}.ends span{display:flex;align-items:center;gap:8px}.ends .shirt{width:34px;flex:none}
 dialog .tries{max-width:240px}
+/* résultats de la veille : compacts, pour laisser la place aux paris à venir */
+.past{margin:0 calc(-1*var(--pad)) -27px;padding:16px var(--pad) 14px;background:var(--field)}
+.past header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 14px}.past h2{overflow-wrap:normal;white-space:nowrap}
+.tally{display:flex;flex-wrap:wrap;gap:4px;padding:12px 0;border-bottom:2px solid var(--ink)}.tally svg{width:24px;height:24px;padding:4px;fill:none;stroke:var(--on);stroke-width:5;background:var(--yes)}.tally .loss{background:var(--no)}.tally .push{stroke:var(--ink);background:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.past .sum{flex:none;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}.past .sum b{font-weight:900;font-stretch:110%;font-size:42px;line-height:.8;letter-spacing:-.05em;margin-right:7px}
+.past ul{list-style:none;margin:0;padding:0}.past li{border-bottom:1px solid var(--line)}
+.past .line{padding:9px 0}.past .line .end{font-size:22px}.past .end small{font-weight:700}
+.past .win .end small{color:var(--yes)}.past .loss .end small{color:var(--no)}
+.mark{display:grid;place-items:center;width:44px;height:44px;background:var(--yes);color:var(--on)}.mark svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:4}
+.loss .mark{background:var(--no)}.push .mark{background:var(--ink);color:var(--bg)}
+.past .more{margin:2px 0 -10px -6px}.past .more+.small,.past ul+.small{margin-top:10px}
+@media(min-width:760px){.past ul{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}}
 </style>
 </head>
 <body>
@@ -233,7 +245,7 @@ function day(m) {
   const [y, mo, d] = m.date.split('-').map(Number), now = new Date();
   const gap = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(...ymd(today()))) / 864e5);
   const h = m.time ? +m.time.slice(0, 2) : 12;
-  if (h < 6 && (gap === 1 && now.getHours() >= 6 || gap === 0 && now.getHours() < 6)) return 'Cette nuit';
+  if (h < 6 && (gap === 1 && now.getHours() >= 6 || gap === 0 && (now.getHours() < 6 || m.score))) return 'Cette nuit';
   if (gap === 0) return h >= 18 ? 'Ce soir' : 'Aujourd’hui';
   return { 1: 'Demain', '-1': 'Hier' }[gap] || new Date(y, mo - 1, d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 }
@@ -309,6 +321,18 @@ function line(m) {
   const end = m.score ? `${esc(m.score.h)}–${esc(m.score.a)}` : m.time ? hour(m) : '';
   return `<li><button class="line" data-a="open" data-id="${esc(m.id)}"><span class="sw" style="--a:${h.c};--b:${a.c}"></span><span><b>${esc(m.home)} – ${esc(m.away)}</b><span class="soft small">${esc(b ? `${b.label}, ${b.sites.length > 1 ? count(b) : b.sites[0] + ' seulement'}` : sumUp(m, synthesis(m)))}</span></span><span class="end">${end}<small>${esc(day(m))}</small></span></button></li>`;
 }
+// Les résultats de la veille : les paris qui étaient au classement, les plus soutenus d'abord, ratés compris.
+const MARK = { win: '<path d="M4 12.5l5.5 5.5L20 6.5"/>', loss: '<path d="M5.5 5.5l13 13m0-13l-13 13"/>', push: '<path d="M5 9h14M5 15h14"/>' };
+function past() {
+  const d = new Date(), now = evening(today(), `${pad(d.getHours())}:00`), all = [...S.matches.values()], r = recap(all, now);
+  if (!r.rows.length) return '';
+  const wait = all.filter(m => played(m) && ago(m, now) >= 0 && ago(m, now) < 2 && ranked(m).length).length;
+  const title = r.days.length > 1 ? 'Depuis hier' : r.days[0] ? 'Hier' : 'Aujourd’hui';
+  const few = S.past || r.rows.length < 5 ? r.rows : r.rows.slice(0, 3), rest = r.rows.length - few.length;
+  const row = ({ m, b, res }) => `<li><button class="line ${res}" data-a="open" data-id="${esc(m.id)}"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true">${MARK[res]}</svg></span><span><b>${esc(b.label)}</b><span class="soft small">${esc(m.home)} – ${esc(m.away)}, ${b.sites.length} sites</span></span><span class="end">${esc(m.score.h)}–${esc(m.score.a)}<small>${RES[res]}</small></span></button></li>`;
+  const note = [wait && `${plural(wait, 'match')} ${wait > 1 ? 'attendent' : 'attend'} encore le score.`, r.blind && !rest && `${plural(r.blind, 'pari')} à plusieurs conditions, non jugé${r.blind > 1 ? 's' : ''}.`].filter(Boolean).join(' ');
+  return `<section class="past"><header><h2><span class="vh">Résultats : </span>${title}</h2>${r.n ? `<span class="sum"><b>${r.win}/${r.n}</b>${r.win > 1 ? 'passés' : 'passé'}</span>` : ''}</header><div class="tally" aria-hidden="true">${r.rows.map(x => `<svg class="${x.res}" viewBox="0 0 24 24">${MARK[x.res]}</svg>`).join('')}</div><ul>${few.map(row).join('')}</ul>${rest || S.past ? `<button class="plain more" data-a="past" aria-expanded="${!!S.past}">${rest ? `Voir les ${rest} autres` : 'Réduire'}</button>` : ''}${note ? `<p class="soft small">${note}</p>` : ''}</section>`;
+}
 function viewList() {
   const all = [...S.matches.values()];
   const key = m => (m.date || '9999') + (m.time || '99');
@@ -326,7 +350,7 @@ function viewList() {
   const few = S.all ? ranked : ranked.slice(0, 8), rest = ranked.length - few.length;
   const bands = ranked.length ? few.map(r => band(r.m, r.b)) : soon.map(m => band(m, bestBet(m), !top));
   const sec = (t, l) => (l.length ? `<section class="stack"><h2>${t}</h2><ul class="rows">${l.map(line).join('')}</ul></section>` : '');
-  return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}
+  return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}${past()}
     ${next.length ? `<section class="stack"><ul class="bands">${bands.join('')}</ul>${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}<p class="soft small">Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.</p></section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
     ${bold.length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${bold.map(x => dare(x.m, x.p)).join('')}</ul></section>` : ''}
     ${split.length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${split.map(x => versus(x.m, x.c)).join('')}</ul></section>` : ''}
@@ -466,6 +490,7 @@ app.addEventListener('click', e => {
     open: () => open(b.dataset.id),
     back: () => { S.sel = null; render(); scrollTo(0, 0); },
     all: () => { S.all = true; render(); },
+    past: () => { S.past = !S.past; render(); },
     pick: () => pickSheet(m, m.picks.find(p => p.id === b.dataset.p)),
     sport: () => { S.sport = b.dataset.s; render(); },
   })[b.dataset.a]();

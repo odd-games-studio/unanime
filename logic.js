@@ -536,6 +536,32 @@ function grade(p, score) {
   }
 }
 
+/* ---------- résultats de la veille ----------
+   La nuit appartient à la soirée d'avant : un match NBA de 3 h compte avec les matchs de la veille au soir. */
+function evening(date, time) {
+  if (!time || +time.slice(0, 2) >= 6) return date;
+  return new Date(Date.UTC(...ymd(date)) - 864e5).toISOString().slice(0, 10);
+}
+// 0 : la journée en cours, 1 : la veille. Négatif : à venir.
+const ago = (m, now) => (isDate(m.date) ? Math.round((Date.UTC(...ymd(now)) - Date.UTC(...ymd(evening(m.date, m.time)))) / 864e5) : 99);
+// Les paris qui étaient au classement : au moins deux sites d'accord, aucun contre, trois par match au plus.
+const ranked = m => bets(m).filter(b => !b.against.length && b.stars > 1).slice(0, 3);
+function recap(matches, now) {
+  const rows = [], days = new Set(); let blind = 0;
+  for (const m of matches) {
+    const d = ago(m, now); if (!m.score || d < 0 || d > 1) continue;
+    for (const b of ranked(m)) {
+      const hand = (m.picks || []).find(p => p.man && p.res && pickLabel(p, m) === b.label), res = hand ? hand.res : grade(b.pick, m.score);
+      if (!res) { blind++; continue; } // un pari combiné ne se juge pas avec le seul score final
+      rows.push({ m, b, res }); days.add(d);
+    }
+  }
+  const at = r => r.m.date + (r.m.time || '');
+  rows.sort((x, y) => betOrder(x.b, y.b) || at(y).localeCompare(at(x)));
+  const win = rows.filter(r => r.res === 'win').length, n = win + rows.filter(r => r.res === 'loss').length;
+  return { rows, win, n, blind, days: [...days].sort() };
+}
+
 const MIN_SITES = 3;
 function stats(matches, sport) {
   const bySite = new Map();
@@ -634,4 +660,4 @@ function cleanMatch(x, id) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { need, scoreMap, gapMap, SITES, sitesFor, urlDay, interest, hidden, reads, bets, weigh, clashes, vary, daring, webBold, kind, betOrder, implies, synthesis, cleanMatch, cleanPick, pickLabel, groups, verdict, grade, stats, webPicks, mergePicks, siteName, hostSite, odds, num };
+if (typeof module !== 'undefined') module.exports = { evening, ago, ranked, recap, need, scoreMap, gapMap, SITES, sitesFor, urlDay, interest, hidden, reads, bets, weigh, clashes, vary, daring, webBold, kind, betOrder, implies, synthesis, cleanMatch, cleanPick, pickLabel, groups, verdict, grade, stats, webPicks, mergePicks, siteName, hostSite, odds, num };
