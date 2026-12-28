@@ -26,7 +26,7 @@ p{margin:0}a{color:inherit}[hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wrap{max-width:1080px;margin:auto;padding-inline:var(--pad)}
 /* en-tête : le nom en grand, puis une seule rangée d'onglets qui reste en haut */
-.brand{display:block;width:fit-content;font-weight:900;font-stretch:120%;font-size:clamp(54px,15.4vw,104px);line-height:.9;letter-spacing:-.05em;text-decoration:none;padding:16px 0 4px;margin-left:-.04em}
+.brand{display:block;width:fit-content;font-weight:900;font-stretch:120%;font-size:clamp(30px,8.6vw,52px);line-height:1;letter-spacing:-.045em;text-decoration:none;padding:12px 0 0;margin-left:-.04em}
 nav{position:sticky;top:0;z-index:4;background:var(--bg)}
 nav .wrap{display:flex;gap:clamp(12px,4vw,34px)}
 nav a{display:flex;align-items:center;min-height:52px;font-weight:700;font-size:clamp(15px,4.6vw,18px);font-stretch:88%;white-space:nowrap;text-decoration:none;color:var(--soft);border-bottom:5px solid transparent;border-top:5px solid transparent}
@@ -109,6 +109,10 @@ textarea{min-height:110px;resize:vertical}::placeholder{color:var(--soft);opacit
 .find{display:grid;gap:10px}.find label{font-weight:800;font-stretch:110%;font-size:25px;letter-spacing:-.02em;line-height:1.05}
 .find div{display:flex}.find input{flex:1}
 summary{cursor:pointer;min-height:48px;padding-block:12px;font-weight:700}
+/* une explication rangée derrière un « ? » */
+.tip summary{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;list-style:none;font-weight:600;font-size:15px;min-height:44px;padding-block:6px}.tip summary::-webkit-details-marker{display:none}
+.tip .q{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid currentColor;border-radius:50%;font:800 14px/1 var(--wide)}.tip[open] .q{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tip p{margin:2px 0 6px;max-width:62ch;font-size:15px}.general .tip[open] .q{background:none;color:inherit;border-color:currentColor;border-width:4px}.tip+p{margin-top:0}
 /* fiabilité : chaque site est une bande remplie à hauteur de sa réussite */
 .score{--c:var(--mute);--t:#fff;margin-inline:calc(-1*var(--pad))}.score .in{padding:20px var(--pad)}
 .score b{font-weight:900;font-stretch:122%;font-size:clamp(64px,21vw,132px);line-height:.9;letter-spacing:-.06em;margin:6px 0 8px}.score b.txt{font-size:clamp(46px,13.6vw,92px)}
@@ -225,7 +229,7 @@ dialog .tries{max-width:240px}
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="logic.js?v=7d66a7db11"></script><script src="equipes.js?v=417317bf88"></script><script src="visuels.js?v=31a530ca8c"></script>
+<script src="logic.js?v=7d66a7db11"></script><script src="equipes.js?v=417317bf88"></script><script src="visuels.js?v=c5a40fe670"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -325,7 +329,8 @@ function dare(m, p, inside) {
     ${inside ? `<span class="src">${p.url ? `<a target="_blank" rel="noopener" href="${esc(p.url)}">Source : ${esc(src)}</a>` : `Source : ${esc(src)}`}</span>` : `<span class="foot"><span>Selon ${esc(src)}<b>${esc(m.home)} – ${esc(m.away)}</b></span><span class="at">${esc(day(m))}${m.time ? `<b>${hour(m)}</b>` : ''}</span></span>`}</span>`;
   return `<li class="dare">${inside ? `<div class="band" ${style(m, p)}>${text}</div>` : `<button class="band" data-a="open" data-id="${esc(m.id)}" ${style(m, p)}>${text}</button>`}</li>`;
 }
-const DARE = 'Un joueur ou une cote plus haute, avec le fait qui l’appuie. Ça rate plus souvent.';
+// L'avertissement reste visible, l'explication se range.
+const DARE = () => `<div>${tip(`<h2>${icon('flamme')}À tenter, plus osé</h2>`, 'Un joueur ou une cote plus haute, avec le fait qui l’appuie.', 'ose')}<p class="soft">Ça rate plus souvent.</p></div>`;
 // Deux camps, dans la proportion des sites. inside : sur la page du match, avec le nom des sites.
 function versus(m, c, inside) {
   const [n, k] = [c.sites.length, c.against.length], tags = l => (inside ? `<span class="tags">${l.map(tag).join('')}</span>` : '');
@@ -333,7 +338,7 @@ function versus(m, c, inside) {
   const sides = `<span class="sides" style="grid-template-columns:minmax(46%,${n}fr) minmax(46%,${k}fr)">${camp(n, c.label, c.pick, c.sites)}${camp(k, c.other, c.rival, c.against)}</span>`;
   return `<li>${inside ? `<div class="v">${sides}</div>` : `<button data-a="open" data-id="${esc(m.id)}"><span class="m"><b>${esc(m.home)} – ${esc(m.away)}</b><span class="soft small">${esc(day(m))} ${hour(m)}</span></span>${sides}</button>`}</li>`;
 }
-const RISK = 'Au moins un site dit l’inverse : trop risqué, ces paris ne sont pas dans le classement.';
+const RISK = () => `<div>${tip(`<h2>${icon('contre')}Les sites s’opposent</h2>`, 'Au moins un site dit l’inverse. Ces paris ne sont pas dans le classement.', 'contre')}<p class="soft">Trop risqué.</p></div>`;
 function line(m) {
   const b = bestBet(m), [h, a] = duo(m);
   const end = m.score ? `${esc(m.score.h)}–${esc(m.score.a)}` : m.time ? hour(m) : '';
@@ -355,8 +360,8 @@ function past(r) {
 function viewResults() {
   const all = [...S.matches.values()], key = m => (m.date || '') + (m.time || ''), late = (a, b) => key(b).localeCompare(key(a));
   const days = recap(all, evening(today(), `${pad(new Date().getHours())}:00`));
-  return `<div><h1>Résultats</h1><p class="soft">Les paris du classement, une fois les matchs finis. Les plus soutenus d’abord.</p></div>
-    ${days.length ? days.map(past).join('') : '<section class="stack"><h2>Rien à montrer pour l’instant</h2><p>Dès qu’un match suivi par deux sites d’accord est terminé, son résultat arrive ici.</p></section>'}
+  return `<h1 class="vh">Résultats</h1>
+    ${days.length ? days.map(past).join('') + tip('Quels paris sont comptés', 'Les paris du classement, une fois les matchs finis. Les plus soutenus d’abord.', 'comptes') : '<section class="stack"><h2>Rien à montrer pour l’instant</h2><p>Dès qu’un match suivi par deux sites d’accord est terminé, son résultat arrive ici.</p></section>'}
     ${sec('En attente du score', all.filter(played).sort(late))}${sec('Matchs terminés', all.filter(m => m.score).sort(late).slice(0, 40))}`;
 }
 function viewList() {
@@ -383,9 +388,9 @@ function viewList() {
   const bare = shared.length && !bands.length, wide = bare || S.duo, noun = top ? 'pari' : 'match';
   const fold = weak.length ? `<section class="stack duo">${bare ? `<div><h2>Aucun pari à trois sites pour l’instant</h2><p class="soft">Voici ceux où deux sites sont d’accord. C’est un signal plus faible.</p></div>` : `<button class="fold" data-a="duo" aria-expanded="${!!wide}"><span><b>${plural(weak.length, noun)} à deux sites</b><span class="soft small">Signal plus faible</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5l8 8 8-8"/></svg></button>`}${wide ? `<ul class="bands">${lead(top ? weak : best(weak), bare).join('')}</ul>` : ''}</section>` : '';
   return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}
-    ${next.length ? `<section class="stack">${bands.length ? `<ul class="bands">${bands.join('')}</ul>` : ''}${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}${fold}<p class="soft small">Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.</p></section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
-    ${bold.length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${bold.map(x => dare(x.m, x.p)).join('')}</ul></section>` : ''}
-    ${split.length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${split.map(x => versus(x.m, x.c)).join('')}</ul></section>` : ''}
+    ${next.length ? `<section class="stack">${bands.length ? `<ul class="bands">${bands.join('')}</ul>` : ''}${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}${fold}${tip('Comment lire les étoiles', 'Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.', 'etoiles')}</section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
+    ${bold.length ? `<section class="stack">${DARE()}<ul class="bands dares">${bold.map(x => dare(x.m, x.p)).join('')}</ul></section>` : ''}
+    ${split.length ? `<section class="stack">${RISK()}<ul class="vs">${split.map(x => versus(x.m, x.c)).join('')}</ul></section>` : ''}
     ${sec('Pas encore d’accord entre sites', alone)}
     ${sec('Déjà commencés', all.filter(live).sort(early))}
     ${S.updated ? `<p class="soft small">Mis à jour ${new Date(S.updated).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}. Les avis sont cherchés deux fois par jour, vers 10 h et 17 h.</p>` : ''}`;
@@ -443,7 +448,7 @@ function general(m, after = '') {
   const via = b0 && b0.sites.some(n => !m.picks.some(k => k.site === n && pickLabel(k, m) === b0.label)) ? 'Un avis compte aussi quand il implique ce pari, par exemple un score exact ou une victoire.' : '';
   const label = pickLabel(x.pick, m), said = b0 ? price(b0) : '';
   return `<section class="general band${mixed(m, x.pick)}" ${style(m, x.pick)}><div class="in"><h2>${esc(common ? `Prono général, ${backing(g)}` : 'Tendance, un seul site')}${res ? ` : ${RES[res].toLowerCase()}` : ''}</h2><div class="top${art(x.pick, m) ? '' : ' solo'}"><p class="bet" style="--l:${long(label)}">${esc(label)}</p><span class="art" aria-hidden="true">${art(x.pick, m)}</span></div>${drawing(x.pick, m)}<div class="marks">${stars(Math.min(5, x.exact.length))}${said ? chip(b0.odds) : ''}</div>
-    <ul class="votes">${rows.map(r => `<li><span class="tags">${r.l.map(tag).join('')}</span><span>${esc(r.t)}</span></li>`).join('')}</ul>${[common ? '' : 'Ce n’est pas encore une convergence.', via, two, clash].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</div></section>${after}${list}`;
+    <ul class="votes">${rows.map(r => `<li><span class="tags">${r.l.map(tag).join('')}</span><span>${esc(r.t)}</span></li>`).join('')}</ul>${[common ? '' : 'Ce n’est pas encore une convergence.', two, clash].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}${via ? tip('Comment c’est compté', esc(via), 'compte') : ''}</div></section>${after}${list}`;
 }
 
 // Pourquoi ce pari : les faits les plus parlants, et ce qui peut le faire rater. Rien une fois le match joué.
@@ -471,9 +476,9 @@ function viewMatch(m) {
   const missing = sitesFor(m.sport).filter(s => !m.picks.some(p => p.site === s.name));
   return `${duel(m)}${busy()}${general(m, why(m, w))}
   ${m.score ? '' : m.sport === 'basket' ? margins(m) : heat(m)}
-  ${!m.score && daring(m).length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${daring(m).map(p => dare(m, p, true)).join('')}</ul></section>` : ''}
-  ${clashes(m).length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${clashes(m).map(c => versus(m, c, true)).join('')}</ul></section>` : ''}
-  ${gs.length ? gs.map(g => board(g, m)).join('') + '<p class="soft small">Touche un avis pour voir l’argument du site et calculer ce que ta cote exige.</p>' : `<p>${'Aucun avis trouvé pour ce match.'}</p>`}
+  ${!m.score && daring(m).length ? `<section class="stack">${DARE()}<ul class="bands dares">${daring(m).map(p => dare(m, p, true)).join('')}</ul></section>` : ''}
+  ${clashes(m).length ? `<section class="stack">${RISK()}<ul class="vs">${clashes(m).map(c => versus(m, c, true)).join('')}</ul></section>` : ''}
+  ${gs.length ? gs.map(g => board(g, m)).join('') + '<p class="soft small">Touche un avis pour le détail.</p>' : `<p>${'Aucun avis trouvé pour ce match.'}</p>`}
   ${missing.length && gs.length && !over(m) ? `<p class="soft">Pas d’avis trouvé chez ${missing.map(x => `<a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`site:${x.host} ${m.home} ${m.away} pronostic`)}">${x.name}</a>`).join(', ')}.</p>` : ''}
   <section><div class="head"><h2>Contexte</h2></div>
     ${facts.length ? `<ul class="facts">${facts.map(x => `<li>${icon(factIcon(x.text))}<span>${esc(x.text)} ${x.url ? `<a class="soft small" target="_blank" rel="noopener" href="${esc(x.url)}">${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>` : ''}</span></li>`).join('')}</ul>` : m.facts && m.facts.length ? '<p class="soft">Tout est déjà en haut de la page.</p>' : '<p class="soft">Rien de plus sur ce match.</p>'}
@@ -484,10 +489,10 @@ function viewMatch(m) {
 
 function viewStats() {
   const { rows, general: gen, steps } = stats([...S.matches.values()], S.sport);
-  const seg = `<div><h1>Qui voit juste ?</h1><p class="soft">La réussite réelle de chaque site, sur les matchs suivis.</p></div><div class="seg" role="group" aria-label="Sport">${[['tous', 'Tout'], ['foot', 'Foot'], ['basket', 'Basket']].map(([k, t]) => `<button data-a="sport" data-s="${k}" aria-pressed="${S.sport === k}">${t}</button>`).join('')}</div>`;
+  const seg = `<div>${tip('<h1>Qui voit juste ?</h1>', 'La réussite réelle de chaque site, sur les matchs suivis. Sous 30 pronos jugés, la chance pèse plus que le talent.', 'juste')}</div><div class="seg" role="group" aria-label="Sport">${[['tous', 'Tout'], ['foot', 'Foot'], ['basket', 'Basket']].map(([k, t]) => `<button data-a="sport" data-s="${k}" aria-pressed="${S.sport === k}">${t}</button>`).join('')}</div>`;
   if (!rows.some(r => r.n)) return seg + `<section class="stack"><h2>Pas encore de quoi juger</h2><p>Dès qu’un match suivi est terminé, son score est cherché et chaque avis est corrigé. Tu verras ici quel site voit juste.</p></section>`;
   const gt = gen.win + gen.loss;
-  const ladder = `<section><h2>Réussite par étoiles</h2><p class="soft">Seulement les matchs suivis par au moins trois sites, pour comparer à armes égales.</p><ul class="steps">${[...steps].reverse().map(s => `<li>${stars(s.stars)}<b class="pc">${s.n ? pct(s.rate) : ''}</b>${s.n ? `<div class="bar" aria-hidden="true"><span style="width:${s.rate * 100}%"></span></div>` : ''}<span class="small${s.n ? '' : ' soft'}">${s.n ? `${passed(s.win, s.n)}${s.priced >= 10 ? `. À leurs cotes, il en faudrait environ ${pct(s.need)}` : ''}` : 'Aucun pari terminé'}</span></li>`).join('')}</ul>${steps.some(s => s.n && s.n < 30) ? '<p class="small" style="margin-top:14px"><b>Trop tôt pour conclure</b> sur les lignes de moins de 30 paris.</p>' : ''}</section>`;
+  const ladder = `<section>${tip('<h2>Réussite par étoiles</h2>', 'Seulement les matchs suivis par au moins trois sites, pour comparer à armes égales.', 'echelle')}<ul class="steps">${[...steps].reverse().map(s => `<li>${stars(s.stars)}<b class="pc">${s.n ? pct(s.rate) : ''}</b>${s.n ? `<div class="bar" aria-hidden="true"><span style="width:${s.rate * 100}%"></span></div>` : ''}<span class="small${s.n ? '' : ' soft'}">${s.n ? `${passed(s.win, s.n)}${s.priced >= 10 ? `. À leurs cotes, il en faudrait environ ${pct(s.need)}` : ''}` : 'Aucun pari terminé'}</span></li>`).join('')}</ul>${steps.some(s => s.n && s.n < 30) ? '<p class="small" style="margin-top:14px"><b>Trop tôt pour conclure</b> sur les lignes de moins de 30 paris.</p>' : ''}</section>`;
   return seg + `<section class="score band"><div class="in"><h2>Prono général</h2><b class="${gt ? '' : 'txt'}">${gt ? pct(gen.win / gt) : 'À venir'}</b><p>${gt ? `${passed(gen.win, gt)}, quand au moins deux sites convergent, sur les matchs suivis par trois sites ou plus.${gt < 30 ? ' Trop tôt pour conclure.' : ''}` : 'Il sera noté dès qu’un match suivi par au moins trois sites, dont deux d’accord, sera terminé.'}</p></div></section>` + ladder + rows.map(r => {
     if (!r.n) return `<section class="sheet"><div class="site t${siteIdx(r.site) + 1}" style="--w:0%"><h2>${esc(r.site)}</h2></div><p class="soft">${plural(r.wait, 'prono')} en attente de score.</p></section>`;
     // Le trait compare la réussite aux cotes : il n'a de sens que si presque tous les pronos jugés ont une cote.
@@ -495,7 +500,7 @@ function viewStats() {
     return `<section class="sheet"><div class="site t${siteIdx(r.site) + 1}" style="--w:${r.rate * 100}%"><h2>${esc(r.site)}</h2><span class="pc">${pct(r.rate)}</span>${enough ? `<u style="left:calc(${r.need * 100}% - 2px)"></u>` : ''}</div>
       <p>${passed(r.win, r.n)}.${enough ? ` À ses cotes, il en faut environ ${pct(r.need)} (trait) pour ne pas perdre. Avec 1 € sur chacun : <b>${euro(r.gain)}</b>.` : r.priced ? ` Seulement ${plural(r.priced, 'prono')} avec une cote : pas assez pour dire si c’est rentable. Avec 1 € sur chacun : <b>${euro(r.gain)}</b>.` : ' Sans cote notée, impossible de dire si c’est rentable.'}</p>
       <p class="soft small">${Object.entries(r.markets).map(([k, x]) => `${MARKETS[k]} ${x.win}/${x.n}`).map(esc).join(', ')}${r.wait ? `. ${r.wait} en attente` : ''}</p>
-      ${r.n < 30 ? `<p class="small"><b>Trop tôt pour conclure.</b> Sous 30 pronos jugés, la chance pèse plus que le talent.</p>` : ''}</section>`;
+      ${r.n < 30 ? `<p class="small"><b>Trop tôt pour conclure.</b></p>` : ''}</section>`;
   }).join('');
 }
 

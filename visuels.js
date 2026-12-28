@@ -85,19 +85,24 @@ const iconOf = (p, m) => (p.market === '1x2' ? 'coupe' : p.market === 'total' ? 
 const factIcon = t => (/confrontation|face[- ]à[- ]face|affront/i.test(t) ? 'contre' : /bless|absen[tc]|forfait|suspend|indisponible|incertain|priv[ée]e?s? d|expuls/i.test(t) || /\b[Ss]ans [A-Z]/.test(t) ? 'absent' : /\bcotes?\b|favori/i.test(t) ? 'cote' : /victoire|défaite|série|forme|invaincu|gagn|perdu|marqu|encaiss|moyenne|dernier|classement|\d+(?:e|er)\b/i.test(t) ? 'forme' : 'info');
 
 // Tous les avis d'un match en une image. Foot : les scores ; basket : l'écart final.
+// Un titre et son explication, rangée derrière un « ? ». Reste ouverte si la page se redessine.
+function tip(title, text, k) {
+  const was = typeof document !== 'undefined' && document.querySelector(`details[data-k="${k}"]`);
+  return `<details class="tip" data-k="${k}"${was && was.open ? ' open' : ''}><summary>${title}<span class="q" aria-hidden="true">?</span><span class="vh">, explication</span></summary><p>${text}</p></details>`;
+}
 function heat(m) {
   const r = scoreMap(m); if (r.of < 2 || !r.best) return '';
   const top = r.cells.filter(c => c.n === r.best), say = `${r.best} site${r.best > 1 ? 's' : ''} sur ${r.of}`;
   const lvl = n => (n ? 1 + Math.round((n / r.best) * 4) : 0);
   const list = top.slice(0, 3).map(c => `${c.h}-${c.a}`);
-  return `<section class="stack"><div><h2>${icon('scores')}Les scores que les sites voient</h2><p class="soft">Plus une case est foncée, plus il y a de sites dont les avis collent à ce score.</p></div>
+  return `<section class="stack">${tip(`<h2>${icon('scores')}Les scores que les sites voient</h2>`, 'Plus une case est foncée, plus il y a de sites dont les avis collent à ce score.', 'scores')}
     <div class="heat" role="img" aria-label="${esc2(`Les scores qui collent au plus d’avis : ${list.join(', ')}, ${say}.`)}"><span class="hx">${shirt(m, 1)}${esc2(m.away)}</span><span class="hy">${shirt(m, 0)}</span><span class="cells">${r.cells.map(c => `<span class="l${lvl(c.n)}">${c.h}-${c.a}</span>`).join('')}</span></div>
     <p><b>${top.length > 3 ? `${top.length} scores` : list.join(', ')}</b> ${top.length > 1 ? 'collent' : 'colle'} aux avis de ${say}. Ce n’est pas une probabilité.</p></section>`;
 }
 function margins(m) {
   const r = gapMap(m); if (r.of < 2 || !r.best) return '';
   const two = duo(m), name = b => (Math.abs(b.lo) >= 16 || Math.abs(b.hi) >= 16 ? '16+' : `${Math.min(Math.abs(b.lo), Math.abs(b.hi))}-${Math.max(Math.abs(b.lo), Math.abs(b.hi))}`);
-  return `<section class="stack"><div><h2>${icon('ecart')}L’écart que les sites voient</h2><p class="soft">Plus une barre est haute, plus il y a de sites dont les avis collent à cet écart de points.</p></div>
+  return `<section class="stack">${tip(`<h2>${icon('ecart')}L’écart que les sites voient</h2>`, 'Plus une barre est haute, plus il y a de sites dont les avis collent à cet écart de points.', 'ecart')}
     <div class="gaps" role="img" aria-label="${esc2(r.bars.map(b => `${b.lo > 0 ? m.home : m.away} de ${name(b)} points : ${b.n} site${b.n > 1 ? 's' : ''}`).join('. '))}">${r.bars.map((b, i) => `<span><b>${b.n || ''}</b><i style="height:${b.n / r.best * 104 + 3}px;background:${two[i < 4 ? 0 : 1].c}"></i><small>${name(b)}</small></span>`).join('')}</div>
     <div class="ends"><span>${shirt(m, 0)}${esc2(m.home)} devant</span><span>${esc2(m.away)} devant${shirt(m, 1)}</span></div></section>`;
 }
