@@ -82,7 +82,7 @@ function tries(o) {
 }
 // Une icône par question posée, pour les titres et les listes.
 const iconOf = (p, m) => (p.market === '1x2' ? 'coupe' : p.market === 'total' ? (m.sport === 'basket' ? 'basket' : 'foot') : p.market === 'btts' ? 'deux' : p.market === 'handicap' ? 'ecart' : p.market === 'player' ? 'maillot' : /mi-temps|quart/i.test(p.label || '') ? 'chrono' : 'ticket');
-const factIcon = t => (/confrontation|face[- ]à[- ]face|affront/i.test(t) ? 'contre' : /bless|absent|forfait|suspend|indisponible|incertain/i.test(t) || /\b[Ss]ans [A-Z]/.test(t) ? 'absent' : /\bcotes?\b|favori/i.test(t) ? 'cote' : /victoire|défaite|série|forme|invaincu|gagn|perdu|marqu|encaiss|moyenne|dernier|classement|\d+(?:e|er)\b/i.test(t) ? 'forme' : 'info');
+const factIcon = t => (/confrontation|face[- ]à[- ]face|affront/i.test(t) ? 'contre' : /bless|absen[tc]|forfait|suspend|indisponible|incertain|priv[ée]e?s? d|expuls/i.test(t) || /\b[Ss]ans [A-Z]/.test(t) ? 'absent' : /\bcotes?\b|favori/i.test(t) ? 'cote' : /victoire|défaite|série|forme|invaincu|gagn|perdu|marqu|encaiss|moyenne|dernier|classement|\d+(?:e|er)\b/i.test(t) ? 'forme' : 'info');
 
 // Tous les avis d'un match en une image. Foot : les scores ; basket : l'écart final.
 function heat(m) {

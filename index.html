@@ -188,6 +188,9 @@ main>div:first-of-type,main>section.stack:not(:has(.bands)){padding-top:20px}mai
 .gaps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-items:end;border-bottom:2px solid var(--ink);margin-bottom:22px}.gaps>span{display:grid;justify-items:center;gap:4px;position:relative}.gaps i{display:block;width:100%;box-shadow:inset 0 0 0 1px #8886}.gaps b{font-weight:850;font-size:17px}.gaps small{position:absolute;top:calc(100% + 6px);font-size:13px;font-stretch:80%;white-space:nowrap}
 .gaps>span:nth-child(5){margin-left:5px}.ends{display:flex;justify-content:space-between;gap:12px;font-weight:700}.ends span{display:flex;align-items:center;gap:8px}.ends .shirt{width:34px;flex:none}
 dialog .tries{max-width:240px}
+/* pourquoi ce pari, puis ce qui peut le faire rater */
+.because{display:grid;gap:10px}.because h2+ul+h2{margin-top:14px}.because ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.because li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line);line-height:1.35}.because .tag{justify-self:start;margin-top:-2px}.because li b{font-weight:850}.because .ico{width:26px;height:26px;margin-left:4px}
 /* les paris suivants : une bande chacun */
 .bands li.mini{flex:1 1 100%}.mini .band{display:grid;grid-template-columns:50px minmax(0,1fr) auto;grid-template-areas:"a b b" "a k h" "a w h";column-gap:14px;row-gap:4px;align-items:center;height:100%;padding:11px var(--pad) 10px}
 .mini .art{grid-area:a;--art:50px;margin:0}.mini .bet{grid-area:b;max-width:none;text-wrap:wrap;line-height:1.05;font-size:clamp(17px,calc((100cqw - 2*var(--pad) - 66px)/(var(--k)*.61)),22px)}
@@ -222,7 +225,7 @@ dialog .tries{max-width:240px}
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="logic.js?v=641ec665fd"></script><script src="equipes.js?v=417317bf88"></script><script src="visuels.js?v=43342b8985"></script>
+<script src="logic.js?v=7d66a7db11"></script><script src="equipes.js?v=417317bf88"></script><script src="visuels.js?v=31a530ca8c"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -412,7 +415,7 @@ function board(g, m, demo) {
 const names = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l.at(-1);
 const AXIS = { win: 'le vainqueur', pace: 'le nombre de ' };
 const axisName = (a, m) => (a === 'win' ? AXIS.win : AXIS.pace + unit(m));
-function general(m) {
+function general(m, after = '') {
   // Le pari mis en avant est le mieux noté du match, le même que dans le classement.
   const g = synthesis(m), sure = safe(m), all = [...sure, ...bets(m).filter(b => b.against.length)], b0 = all[0] && all[0].sites.length > 1 ? all[0] : null;
   if (b0) {
@@ -440,20 +443,40 @@ function general(m) {
   const via = b0 && b0.sites.some(n => !m.picks.some(k => k.site === n && pickLabel(k, m) === b0.label)) ? 'Un avis compte aussi quand il implique ce pari, par exemple un score exact ou une victoire.' : '';
   const label = pickLabel(x.pick, m), said = b0 ? price(b0) : '';
   return `<section class="general band${mixed(m, x.pick)}" ${style(m, x.pick)}><div class="in"><h2>${esc(common ? `Prono général, ${backing(g)}` : 'Tendance, un seul site')}${res ? ` : ${RES[res].toLowerCase()}` : ''}</h2><div class="top${art(x.pick, m) ? '' : ' solo'}"><p class="bet" style="--l:${long(label)}">${esc(label)}</p><span class="art" aria-hidden="true">${art(x.pick, m)}</span></div>${drawing(x.pick, m)}<div class="marks">${stars(Math.min(5, x.exact.length))}${said ? chip(b0.odds) : ''}</div>
-    <ul class="votes">${rows.map(r => `<li><span class="tags">${r.l.map(tag).join('')}</span><span>${esc(r.t)}</span></li>`).join('')}</ul>${[common ? '' : 'Ce n’est pas encore une convergence.', via, two, clash].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</div></section>${list}`;
+    <ul class="votes">${rows.map(r => `<li><span class="tags">${r.l.map(tag).join('')}</span><span>${esc(r.t)}</span></li>`).join('')}</ul>${[common ? '' : 'Ce n’est pas encore une convergence.', via, two, clash].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}</div></section>${after}${list}`;
+}
+
+// Pourquoi ce pari : les faits les plus parlants, et ce qui peut le faire rater. Rien une fois le match joué.
+const figures = t => { let i = 0, h = ''; for (const x of t.matchAll(FIGURE)) { h += esc(t.slice(i, x.index)) + `<b>${esc(x[0])}</b>`; i = x.index + x[0].length; } return h + esc(t.slice(i)); };
+function whyOf(m) {
+  const none = { pro: [], con: [], out: [] };
+  if (m.score || !m.picks.length) return none;
+  // Le même pari que celui affiché dans le prono général, y compris quand un site s'y oppose.
+  const b = [...safe(m), ...bets(m).filter(x => x.against.length)][0];
+  if (b && b.sites.length > 1) return b.against.length ? none : reasons(m, b);
+  const g = synthesis(m);
+  return g.kind === 'common' ? reasons(m, { pick: g.main.pick, sites: g.main.sites }) : none;
+}
+function why(m, w) {
+  const risk = w.con.length + w.out.length;
+  if (!w.pro.length && !risk) return '';
+  const link = f => (f.url ? ` <a class="soft small" target="_blank" rel="noopener" href="${esc(f.url)}">${esc(new URL(f.url).hostname.replace(/^www\./, ''))}</a>` : '');
+  return `<section class="because">${w.pro.length ? `<h2>Pourquoi ce pari</h2><ul>${w.pro.map(x => `<li>${tag(x.site)}<span>${figures(x.text)}</span></li>`).join('')}</ul>` : ''}
+    ${risk ? `<h2>À surveiller</h2><ul class="risk">${w.con.map(x => `<li>${tag(x.site)}<span>${figures(x.text)} <span class="soft small">Son avis : ${esc(pickLabel(x.p, m))}</span></span></li>`).join('')}${w.out.map(f => `<li>${icon(factIcon(f.text))}<span>${figures(f.text)}${link(f)}</span></li>`).join('')}</ul>` : ''}</section>`;
 }
 
 function viewMatch(m) {
+  const w = whyOf(m), facts = (m.facts || []).filter(f => !w.out.includes(f));
   const gs = groups(m);
   const missing = sitesFor(m.sport).filter(s => !m.picks.some(p => p.site === s.name));
-  return `${duel(m)}${busy()}${general(m)}
+  return `${duel(m)}${busy()}${general(m, why(m, w))}
   ${m.score ? '' : m.sport === 'basket' ? margins(m) : heat(m)}
   ${!m.score && daring(m).length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${daring(m).map(p => dare(m, p, true)).join('')}</ul></section>` : ''}
   ${clashes(m).length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${clashes(m).map(c => versus(m, c, true)).join('')}</ul></section>` : ''}
   ${gs.length ? gs.map(g => board(g, m)).join('') + '<p class="soft small">Touche un avis pour voir l’argument du site et calculer ce que ta cote exige.</p>' : `<p>${'Aucun avis trouvé pour ce match.'}</p>`}
   ${missing.length && gs.length && !over(m) ? `<p class="soft">Pas d’avis trouvé chez ${missing.map(x => `<a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`site:${x.host} ${m.home} ${m.away} pronostic`)}">${x.name}</a>`).join(', ')}.</p>` : ''}
   <section><div class="head"><h2>Contexte</h2></div>
-    ${m.facts && m.facts.length ? `<ul class="facts">${m.facts.map(x => `<li>${icon(factIcon(x.text))}<span>${esc(x.text)} ${x.url ? `<a class="soft small" target="_blank" rel="noopener" href="${esc(x.url)}">${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>` : ''}</span></li>`).join('')}</ul>` : '<p class="soft">Rien de plus sur ce match.</p>'}
+    ${facts.length ? `<ul class="facts">${facts.map(x => `<li>${icon(factIcon(x.text))}<span>${esc(x.text)} ${x.url ? `<a class="soft small" target="_blank" rel="noopener" href="${esc(x.url)}">${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>` : ''}</span></li>`).join('')}</ul>` : m.facts && m.facts.length ? '<p class="soft">Tout est déjà en haut de la page.</p>' : '<p class="soft">Rien de plus sur ce match.</p>'}
 </section>
   ${m.score && m.score.url ? `<p class="soft small">Score trouvé sur <a target="_blank" rel="noopener" href="${esc(m.score.url)}">${esc(new URL(m.score.url).hostname.replace(/^www\./, ''))}</a>.</p>` : ''}
   <div class="row"><button data-a="back">${S.from == null ? 'Tous les matchs' : 'Tous les résultats'}</button></div>`;

@@ -536,6 +536,35 @@ function grade(p, score) {
   }
 }
 
+/* ---------- pourquoi ce pari ----------
+   Les arguments les plus concrets des sites qui le soutiennent, puis ce qui peut le faire rater. */
+const COUNTS = 'deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt';
+const FIGURE = new RegExp(`\\d+(?:[,.-]\\d+)*(?:\\s?%|(?:ers?|res?|es?)(?![\\p{L}]))?|(?<![\\p{L}])(?!(?<=des )deux)(?:${COUNTS})(?![\\p{L}])`, 'giu');
+const ABSENT = /absent|absence|priv[ée]e?s? d|forfait|bless|incertain|suspendu|manque à|d[ée]plore|back-to-back|deuxi[èe]me soir|deux soirs/i;
+// Un argument chiffré ou un vrai fait vaut mieux que « le site conseille cette victoire ».
+function weight(t) {
+  if (!t) return -9;
+  const hollow = /\b(conseille|pronostic|mod[èe]le|loto foot|le site|projection|jug[ée]s|cote|valeur|devrai\w*|attendue?|prolongation comprise)\b/i.test(t);
+  return Math.min(4, 2 * (t.match(FIGURE) || []).length) + (ABSENT.test(t) ? 2 : 0) + (/domicile|ext[ée]rieur|s[ée]rie|dernier|derni[èe]re|invaincu|encaiss|victoires?|d[ée]faites?|fatigu|repos/i.test(t) ? 1 : 0) - (hollow ? 4 : 0);
+}
+const words = t => new Set((t.toLowerCase().match(/[\p{L}\d]{4,}/gu) || []));
+function alike(a, b) { const x = words(a), y = words(b), n = [...x].filter(w => y.has(w)).length; return n / Math.max(1, Math.min(x.size, y.size)) >= .6; }
+const fresh = l => l.filter((x, i) => !l.slice(0, i).some(y => alike(x.text, y.text)));
+// De quel côté penche un avis : une équipe, ou plus et moins de points.
+function leaning(p, m) {
+  if (p.market === '1x2') return { 1: 'home', '1X': 'home', 2: 'away', X2: 'away' }[p.side] || '';
+  if (p.market === 'handicap') return p.side;
+  return p.market === 'total' && p.scope === 'match' ? p.side : '';
+}
+function reasons(m, b) {
+  const said = (m.picks || []).filter(p => p.why).map(p => ({ p, site: p.site, text: p.why, n: weight(p.why) })), rank = l => l.sort((x, y) => y.n - x.n);
+  const once = new Set(), pro = fresh(rank(said.filter(x => b.sites.includes(x.site) && backs(x.p, b.pick, m) && x.n > 0))).filter(x => !once.has(x.site) && once.add(x.site)).slice(0, 3);
+  const way = leaning(b.pick, m), flip = { home: 'away', away: 'home', over: 'under', under: 'over' }[way];
+  const con = flip ? rank(said.filter(x => leaning(x.p, m) === flip && x.n > -2)).slice(0, 1) : [];
+  const out = fresh((m.facts || []).filter(f => ABSENT.test(f.text))).slice(0, 2);
+  return { pro, con, out };
+}
+
 /* ---------- résultats, jour par jour ----------
    La nuit appartient à la soirée d'avant : un match NBA de 3 h compte avec les matchs de la veille au soir. */
 function evening(date, time) {
@@ -662,4 +691,4 @@ function cleanMatch(x, id) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { evening, ago, ranked, recap, need, scoreMap, gapMap, SITES, sitesFor, urlDay, interest, hidden, reads, bets, weigh, clashes, vary, daring, webBold, kind, betOrder, implies, synthesis, cleanMatch, cleanPick, pickLabel, groups, verdict, grade, stats, webPicks, mergePicks, siteName, hostSite, odds, num };
+if (typeof module !== 'undefined') module.exports = { reasons, weight, FIGURE, evening, ago, ranked, recap, need, scoreMap, gapMap, SITES, sitesFor, urlDay, interest, hidden, reads, bets, weigh, clashes, vary, daring, webBold, kind, betOrder, implies, synthesis, cleanMatch, cleanPick, pickLabel, groups, verdict, grade, stats, webPicks, mergePicks, siteName, hostSite, odds, num };
