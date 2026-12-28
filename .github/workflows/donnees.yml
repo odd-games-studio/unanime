@@ -1,0 +1,35 @@
+name: Mise à jour des données
+# Une branche claude/… propose un nouveau data.json. Seul ce fichier est repris, après contrôle par le script de main.
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: write
+  pages: write
+concurrency: donnees
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Contrôler puis reprendre data.json
+        env:
+          BRANCHE: ${{ github.ref_name }}
+          PROPOSE: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q origin "$PROPOSE"
+          git show "$PROPOSE:data.json" > /tmp/propose.json
+          node outils/verifier.js /tmp/propose.json data.json
+          cp /tmp/propose.json data.json
+          if ! git diff --quiet -- data.json; then
+            git config user.name "Odd Games Studio"
+            git config user.email "odd-games-studio@users.noreply.github.com"
+            git commit -q -m "Mise à jour des données" -- data.json
+            git push -q origin main
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
+          git push -q origin --delete "$BRANCHE"
