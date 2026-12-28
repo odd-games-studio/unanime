@@ -188,6 +188,9 @@ main>div:first-of-type,main>section.stack:not(:has(.bands)){padding-top:20px}mai
 .gaps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-items:end;border-bottom:2px solid var(--ink);margin-bottom:22px}.gaps>span{display:grid;justify-items:center;gap:4px;position:relative}.gaps i{display:block;width:100%;box-shadow:inset 0 0 0 1px #8886}.gaps b{font-weight:850;font-size:17px}.gaps small{position:absolute;top:calc(100% + 6px);font-size:13px;font-stretch:80%;white-space:nowrap}
 .gaps>span:nth-child(5){margin-left:5px}.ends{display:flex;justify-content:space-between;gap:12px;font-weight:700}.ends span{display:flex;align-items:center;gap:8px}.ends .shirt{width:34px;flex:none}
 dialog .tries{max-width:240px}
+/* paris à deux sites, repliés sous les plus solides */
+.duo>div{padding-top:20px}button.fold{width:100%;justify-content:space-between;text-align:left;border:0;background:var(--field);padding:14px 16px}.fold b{display:block;font-size:19px;font-weight:800}.fold .small{font-weight:500}
+.fold svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.5;transition:rotate .2s}.fold[aria-expanded=true] svg{rotate:180deg}
 /* résultats : un bloc par jour */
 .past{margin:0 calc(-1*var(--pad));padding:16px var(--pad) 14px;background:var(--field)}
 .past header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 14px}.past h2{overflow-wrap:normal;white-space:nowrap}
@@ -353,12 +356,17 @@ function viewList() {
   const pairs = vary(next.flatMap(m => safe(m).filter(b => b.stars > 1).slice(0, 3).map(b => ({ m, b }))).sort((x, y) => betOrder(x.b, y.b) || early(x.m, y.m)));
   const split = next.flatMap(m => clashes(m).slice(0, 2).map(c => ({ m, c }))).sort((x, y) => y.c.against.length - x.c.against.length || y.c.sites.length - x.c.sites.length || early(x.m, y.m));
   const bold = next.flatMap(m => daring(m).slice(0, 1).map(p => ({ m, p }))).sort((x, y) => early(x.m, y.m)).slice(0, 6);
-  const shared = next.filter(m => pairs.some(r => r.m === m)), ranked = top ? pairs : [], soon = shared.length ? shared : next;
+  // L'accueil est réservé aux paris soutenus par trois sites ou plus ; ceux à deux sites se replient juste en dessous.
+  const has = l => next.filter(m => l.some(r => r.m === m)), solid = pairs.filter(r => r.b.stars >= MIN_SITES), pale = pairs.filter(r => r.b.stars < MIN_SITES);
+  const shared = has(pairs), strong = has(solid), ranked = solid, weak = top ? pale : shared.filter(m => !strong.includes(m));
   const alone = shared.length ? next.filter(m => !shared.includes(m) && !split.some(x => x.m === m)).sort(early) : [];
-  const few = S.all ? ranked : ranked.slice(0, 8), rest = ranked.length - few.length;
-  const bands = ranked.length ? few.map(r => band(r.m, r.b)) : soon.map(m => band(m, bestBet(m), !top));
+  const few = S.all ? ranked : ranked.slice(0, 8), rest = top ? ranked.length - few.length : 0;
+  const bands = !shared.length ? next.map(m => band(m, bestBet(m), !top)) : top ? few.map(r => band(r.m, r.b)) : strong.map(m => band(m, bestBet(m), true));
+  // Rien de solide : les paris à deux sites restent visibles, annoncés comme tels.
+  const bare = shared.length && !bands.length, wide = bare || S.duo, noun = top ? 'pari' : 'match';
+  const fold = weak.length ? `<section class="stack duo">${bare ? `<div><h2>Aucun pari à trois sites pour l’instant</h2><p class="soft">Voici ceux où deux sites sont d’accord. C’est un signal plus faible.</p></div>` : `<button class="fold" data-a="duo" aria-expanded="${!!wide}"><span><b>${plural(weak.length, noun)} à deux sites</b><span class="soft small">Signal plus faible</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5l8 8 8-8"/></svg></button>`}${wide ? `<ul class="bands">${weak.map(x => (top ? band(x.m, x.b) : band(x, bestBet(x), true))).join('')}</ul>` : ''}</section>` : '';
   return `<h1 class="vh">${top ? 'Les paris les plus soutenus' : 'Les matchs qui arrivent'}</h1>${busy()}
-    ${next.length ? `<section class="stack"><ul class="bands">${bands.join('')}</ul>${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}<p class="soft small">Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.</p></section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
+    ${next.length ? `<section class="stack">${bands.length ? `<ul class="bands">${bands.join('')}</ul>` : ''}${rest ? `<div><button data-a="all">Voir les ${rest} paris suivants</button></div>` : ''}${fold}<p class="soft small">Une étoile par site d’accord, cinq au maximum. Un avis compte aussi pour ce qu’il implique : voir une équipe gagner, c’est aussi la voir marquer. Ballon plein : le pari passe avec ce nombre de buts.</p></section>` : `${S.note ? "" : `<section class="stack"><h2>Aucun match à venir</h2><p class="soft">Les prochains avis arrivent vers 10 h et 17 h.</p></section>`}`}
     ${bold.length ? `<section class="stack"><div><h2>${icon('flamme')}À tenter, plus osé</h2><p class="soft">${DARE}</p></div><ul class="bands dares">${bold.map(x => dare(x.m, x.p)).join('')}</ul></section>` : ''}
     ${split.length ? `<section class="stack"><div><h2>${icon('contre')}Les sites s’opposent</h2><p class="soft">${RISK}</p></div><ul class="vs">${split.map(x => versus(x.m, x.c)).join('')}</ul></section>` : ''}
     ${sec('Pas encore d’accord entre sites', alone)}
@@ -505,6 +513,7 @@ app.addEventListener('click', e => {
     open: () => open(b.dataset.id),
     back: () => back(),
     all: () => { S.all = true; render(); },
+    duo: () => { S.duo = !S.duo; render(); },
     past: () => { (S.past ||= new Set()).add(+b.dataset.d); render(); },
     pick: () => pickSheet(m, m.picks.find(p => p.id === b.dataset.p)),
     sport: () => { S.sport = b.dataset.s; render(); },
